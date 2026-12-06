@@ -252,8 +252,6 @@ function O.PlaceMinimap()
     mini:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
 end
 
-ns.On("HOL_READY", function()
-    RegisterSettings()
-    O.Minimap()
-end)
+ns.On("HOL_READY", function() O.Minimap() end)
+ns.On("HOL_READY", function() RegisterSettings() end)
 ns.On("HOL_LANGUAGE", function() O.RefreshAll() end)

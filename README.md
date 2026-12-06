@@ -49,12 +49,12 @@ If the damage meter is turned off in the game's options, dungeons and raids get 
 
 ## Install and update (GitHub Desktop)
 
-The addon is the `HallOfLegends` folder inside this repository, so the clone lives outside the game and a link points the game at it:
+The addon is the `HallOfLegends` folder inside this repository, so the copy GitHub Desktop makes lives outside the game and a link points the game at it:
 
-1. In GitHub Desktop: **File > Clone repository**, pick `Roselaine1/HallOfLegends`, and set **Local path** to `%LOCALAPPDATA%\HallOfLegends`. Not Documents: OneDrive can leave files "online only", where the game can't read them.
-2. Close WoW. Open **Command Prompt** and run this once (adjust the game path if yours is elsewhere):
-   `mklink /J "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\HallOfLegends" "%LOCALAPPDATA%\HallOfLegends\HallOfLegends"`
-3. **To update:** GitHub Desktop > **Fetch origin** > **Pull origin**, then `/reload` in game. Restart the game completely if the update adds new files (sounds or textures).
+1. In GitHub Desktop: **File > Clone repository**, pick `Roselaine1/HallOfLegends`. `%LOCALAPPDATA%\HallOfLegends` is a good **Local path**; anywhere works except inside the game's AddOns folder, or Documents (OneDrive can leave files "online only", where the game can't read them).
+2. Close WoW. In GitHub Desktop choose **Repository > Show in Explorer**, open `tools\windows` and double-click **`Link-Addon.bat`**. It finds your game, then links `_forever_\Interface\AddOns\HallOfLegends` to your copy, wherever you cloned it. It also fixes an old or broken link, and moves an older copy aside to `HallOfLegends.old`. If it can't find the game, it asks you to paste your `_forever_` folder's path.
+3. Start the game. **Hall of Legends** should be ticked in the AddOns list, and a crown button sits on your minimap.
+4. **To update:** GitHub Desktop > **Fetch origin** > **Pull origin**, then `/reload` in game. Restart the game completely if the update adds new files (sounds or textures).
 
 Your settings and history live in the `WTF` folder, so none of this touches them. Nothing runs on a schedule: you update when you choose to.
 

@@ -4,3 +4,4 @@
 *.mp3 binary
 *.png binary
 /CLAUDE.md export-ignore
+*.bat text eol=crlf
