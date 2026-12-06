@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ADDON: HallOfLegends       # addon folder name, same as the .toc name
-      SOURCE: HallOfLegends     # folder in this repo that holds the .toc ("." = the top)
+      SOURCE: "."               # folder in this repo that holds the .toc ("." = the top)
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4

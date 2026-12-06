@@ -17,7 +17,7 @@ When the last boss dies, the screen goes dark for the **Play of the Dungeon** (t
 - **Battlegrounds.** Awards come from the scoreboard: killing blows, honorable kills, damage, healing, deaths and objectives such as flag captures. Only your own team is on stage.
 - **Duos too.** Two players get a two-person stage. You can turn this off.
 - **Raids.** The five on stage are the most remarkable winners, and five **honorable mentions** run along the bottom.
-- **Your own sounds.** Put `my_fanfare.ogg`, `my_award.ogg`, `my_roast.ogg`, `my_potg.ogg`, `my_vote.ogg` or `my_open.ogg` (or `.mp3`) in `HallOfLegends/Sounds/`. Files starting with `my_` are never uploaded.
+- **Your own sounds.** Put `my_fanfare.ogg`, `my_award.ogg`, `my_roast.ogg`, `my_potg.ogg`, `my_vote.ogg` or `my_open.ogg` (or `.mp3`) in the addon's `Sounds` folder. Files starting with `my_` are never uploaded.
 - **Players with the addon** get a little gold star next to their name.
 
 Nothing runs alongside the game: it's the addon alone.
@@ -49,16 +49,16 @@ If the damage meter is turned off in the game's options, dungeons and raids get 
 
 ## Install and update (GitHub Desktop)
 
-The addon is the `HallOfLegends` folder inside this repository, so the copy GitHub Desktop makes lives outside the game and a link points the game at it:
+The repository is the addon folder itself, so it goes straight into the game's AddOns folder:
 
-1. In GitHub Desktop: **File > Clone repository**, pick `Roselaine1/HallOfLegends`. `%LOCALAPPDATA%\HallOfLegends` is a good **Local path**; anywhere works except inside the game's AddOns folder, or Documents (OneDrive can leave files "online only", where the game can't read them).
-2. Close WoW. In GitHub Desktop choose **Repository > Show in Explorer**, open `tools\windows` and double-click **`Link-Addon.bat`**. It finds your game, then links `_forever_\Interface\AddOns\HallOfLegends` to your copy, wherever you cloned it. It also fixes an old or broken link, and moves an older copy aside to `HallOfLegends.old`. If it can't find the game, it asks you to paste your `_forever_` folder's path.
-3. Start the game. **Hall of Legends** should be ticked in the AddOns list, and a crown button sits on your minimap.
-4. **To update:** GitHub Desktop > **Fetch origin** > **Pull origin**, then `/reload` in game. Restart the game completely if the update adds new files (sounds or textures).
+1. In GitHub Desktop: **File > Clone repository**, pick `Roselaine1/HallOfLegends`, and set **Local path** to your AddOns folder plus `HallOfLegends`, for example
+   `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\HallOfLegends`
+2. Start the game (restart it completely if it was running). **Hall of Legends** should be ticked in the AddOns list, and a crown button sits on your minimap.
+3. **To update:** GitHub Desktop > **Fetch origin** > **Pull origin**, then `/reload` in game. Restart the game completely if the update adds new files (sounds or textures).
 
 Your settings and history live in the `WTF` folder, so none of this touches them. Nothing runs on a schedule: you update when you choose to.
 
-Without GitHub Desktop, download `HallOfLegends-v….zip` from the [latest release](https://github.com/Roselaine1/HallOfLegends/releases/latest). Unzip it so the `HallOfLegends` folder lands in `World of Warcraft\_forever_\Interface\AddOns\`.
+Without GitHub Desktop, download `HallOfLegends-v….zip` from the [latest release](https://github.com/Roselaine1/HallOfLegends/releases/latest). Unzip it so the `HallOfLegends` folder lands in `World of Warcraft\_forever_\Interface\AddOns\`. (The zip holds just the addon, without the tests and tools.)
 
 ## Every award
 
@@ -137,17 +137,17 @@ Awards need a clear winner: ties and tiny margins are skipped.
 
 **Releasing.** Just push to `main`. Any push that changes the addon publishes a new release by itself and bumps the last number of `## Version:` (for example 1.0.0 to 1.0.1). Change the version yourself for bigger jumps. Pushes that only touch the README, tests or tools release nothing, and `[skip release]` in a commit message holds that push back.
 
-**Textures.** `python3 tools/make_textures.py HallOfLegends/Textures` draws the spotlight, glow, smoke, curtain, marble and confetti textures.
+**Textures.** `python3 tools/make_textures.py Textures` draws the spotlight, glow, smoke, curtain, marble and confetti textures.
 
 | Path | What it is |
 |---|---|
-| `HallOfLegends/` | The addon itself (what goes in AddOns) |
-| `HallOfLegends/Tracker.lua` | Follows a run: fights, bosses, chat, loot, deaths, when it ends |
-| `HallOfLegends/Meter.lua` | Reads Blizzard's damage meter |
-| `HallOfLegends/Awards.lua` | Every award and the MVP |
-| `HallOfLegends/PotG.lua` | Play of the Dungeon and the highlight cards |
-| `HallOfLegends/UI_Menu.lua` | The menu and the run bar |
-| `HallOfLegends/UI_*.lua` | The stage, the cinematic, the cards and the Hall |
+| `HallOfLegends.toc`, `*.lua`, `Textures/`, `Sounds/` | The addon itself: the repository is the AddOns folder |
+| `Tracker.lua` | Follows a run: fights, bosses, chat, loot, deaths, when it ends |
+| `Meter.lua` | Reads Blizzard's damage meter |
+| `Awards.lua` | Every award and the MVP |
+| `PotG.lua` | Play of the Dungeon and the highlight cards |
+| `UI_Menu.lua` | The menu and the run bar |
+| `UI_*.lua` | The stage, the cinematic, the cards and the Hall |
 | `tests/` | Offline tests against a fake game |
 
 By Rose Laine. Licensed under the GNU GPL v3 (see `LICENSE.md`).

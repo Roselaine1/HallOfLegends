@@ -1,9 +1,9 @@
 # Draws Hall of Legends' textures (white shapes on transparency; the addon tints them in game).
-# Run: python3 tools/make_textures.py HallOfLegends/Textures
+# Run: python3 tools/make_textures.py Textures
 import numpy as np, sys, os
 from PIL import Image
 
-out = sys.argv[1] if len(sys.argv) > 1 else "HallOfLegends/Textures"
+out = sys.argv[1] if len(sys.argv) > 1 else "Textures"
 os.makedirs(out, exist_ok=True)
 SS = 4  # supersampling
 rng = np.random.default_rng(7)

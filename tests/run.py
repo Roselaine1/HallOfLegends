@@ -6,7 +6,7 @@ from lupa.lua51 import LuaRuntime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-ADDON = os.path.join(ROOT, "HallOfLegends")
+ADDON = ROOT  # the repository is the addon folder
 
 toc = open(os.path.join(ADDON, "HallOfLegends_Forever.toc"), encoding="utf-8").read()
 files = [l.strip() for l in toc.splitlines() if l.strip().endswith(".lua")]
