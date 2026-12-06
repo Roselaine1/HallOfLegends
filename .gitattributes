@@ -1,0 +1,6 @@
+*.toc text eol=crlf
+*.tga binary
+*.ogg binary
+*.mp3 binary
+*.png binary
+/CLAUDE.md export-ignore

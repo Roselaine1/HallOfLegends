@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: Hall of Legends
+## Notes: An awards show after every dungeon, raid and battleground: an MVP on a lit stage, Play of the Game, highlight cards with group voting, roasts (kind to strangers), chat posts in English or Spanish, and a Hall of Fame. /legends
+## Author: Rose Laine
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Crown_02
+## SavedVariables: HallOfLegendsDB
+## SavedVariablesPerCharacter: HallOfLegendsCharDB
+## AddonCompartmentFunc: HallOfLegends_OnCompartmentClick
+
+Core.lua
+Locale.lua
+Roster.lua
+Meter.lua
+Bosses.lua
+Tracker.lua
+Awards.lua
+PotG.lua
+Results.lua
+Comm.lua
+Announce.lua
+UI_Common.lua
+UI_PotG.lua
+UI_Stage.lua
+UI_Cards.lua
+UI_Journal.lua
+Options.lua
+Demo.lua

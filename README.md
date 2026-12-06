@@ -1,0 +1,158 @@
+# Hall of Legends
+
+An awards show after every dungeon, raid and battleground in **World of Warcraft: Forever** (interface 16001).
+
+When the last boss dies, the screen goes dark for the **Play of the Game**: the best moment of the run, replayed with the player's model and the spells that made it. Then velvet curtains part on the **stage**: the MVP on the tallest marble pedestal in the middle and four more award winners around them, each under a spotlight and doing their award's emote. After that come the **highlight cards**, where everyone in the group who has the addon votes for their favorite. Everything goes into your **Hall of Fame**.
+
+## What it does
+
+- **About 60 awards.** Glory ("Boss Slayer", "The Wall", "The Librarian"), roasts ("Floor Inspector", "Fire Enthusiast", "Need Everything") and just-for-fun ones ("Chatterbox", "Strong Silent Type", "One-Trick Pony"). Every award has an English and a Spanish name. The full list is below.
+- **A fair MVP.** Each role is judged on its own job: damage for damage dealers, healing for healers, hits taken for tanks. Kicks, dispels and shields add a little, and deaths and standing in fire take a little off.
+- **Play of the Game.** Every fight is searched for a standout moment: carrying a pull, a damage burst far above the group's usual, one huge spell, keeping everyone up through the hardest-hitting fight, tanking it without falling, a string of interrupts, or finishing a boss with allies down. Boss fights count more, the last boss most of all. About ten seconds long; click to skip.
+- **Highlight cards and voting.** Four players' best moments side by side. Everyone with Hall of Legends gets one vote, and the card with the most votes is the **Crowd Favorite**.
+- **Kind to strangers.** Roasts only go to your guild, your friends and you, unless you choose "Roast everyone" (or "No roasts"). Strangers only ever get glory.
+- **Chat posts in English, Spanish or both.** Compact (2 or 3 lines), full (a line per award) or just the MVP and Play of the Game. Raid marks make it easy to read: ★ MVP, ● Play of the Game, ◆ glory, ■ fun, ☠ roasts. It only posts when you press **Post to chat**, unless you turn on posting by itself. The window language and the chat language are set separately.
+- **Hall of Fame.** Leaderboards across all your runs: MVPs, Plays of the Game, crowd votes, awards, glory, roasts and runs together. You can show everyone or just your guild and friends. Your own **trophy case** shows every award you've won.
+- **History.** Your last 60 runs, each with every award (not only the five on stage). From there you can bring back the stage, the Play of the Game or the cards, or post a run to chat.
+- **Battlegrounds.** Awards come from the scoreboard: killing blows, honorable kills, damage, healing, deaths and objectives such as flag captures. Only your own team is on stage.
+- **Duos too.** Two players get a two-person stage. You can turn this off.
+- **Raids.** The five on stage are the most remarkable winners, and five **honorable mentions** run along the bottom.
+- **Your own sounds.** Put `my_fanfare.ogg`, `my_award.ogg`, `my_roast.ogg`, `my_potg.ogg`, `my_vote.ogg` or `my_open.ogg` (or `.mp3`) in `HallOfLegends/Sounds/`. Files starting with `my_` are never uploaded.
+- **Players with the addon** get a little gold star next to their name.
+
+Nothing runs alongside the game: it's the addon alone.
+
+## When the stage appears
+
+- **Right after the last boss.** The addon reads the game's own Dungeon Journal, so Forever's new dungeons work too. It also knows the classic final bosses by name. Ragefire Chasm and The Stockade end when every boss is dead.
+- **When the group leader types `/legends end`.** Everyone in the group with the addon gets the stage. The command also works for skipped bosses and wing runs.
+- **When you leave the instance after a boss kill.** This covers anything without a clear last boss. Dying and running back as a ghost doesn't count as leaving.
+- **When a battleground's scoreboard is final.**
+
+The run in progress is saved with your character, so a crash or `/reload` loses nothing. A run left hanging for hours is saved to your history without a stage.
+
+## Where the numbers come from
+
+Forever closes the combat log to addons, so Hall of Legends reads **Blizzard's built-in damage meter**, one fight at a time, after each fight ends. During a fight the meter's numbers are hidden from addons, and they're read once the fight is over. Chat, emotes, loot rolls, time spent dead, AFK and disconnects are counted alongside.
+
+If the damage meter is turned off in the game's options, dungeons and raids get no stage. Turn it back on to get awards. `/legends status` tells you whether it's working.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/legends` | Open the Hall (your runs, the Hall of Fame and settings) |
+| `/legends stage` | Show the last stage again |
+| `/legends potg` | Replay the last Play of the Game |
+| `/legends cards` | The highlight cards and voting |
+| `/legends post` | Post the last results to chat |
+| `/legends end` | End the run now (the leader ends it for everyone with the addon) |
+| `/legends test` | A demo with made-up players: `/legends test raid`, `/legends test pvp` |
+| `/legends status` | What's being tracked right now |
+| `/legends config` | Settings |
+
+`/hol` works too. Left-click the minimap button to open the Hall, and right-click it for settings. Drag the button to move it around the minimap. Every window can be dragged, and **Window size** in the settings makes them bigger or smaller (useful at a small UI scale).
+
+## Install and update (GitHub Desktop)
+
+The addon is the `HallOfLegends` folder inside this repository, so the clone lives outside the game and a link points the game at it:
+
+1. In GitHub Desktop: **File > Clone repository**, pick `Roselaine1/HallOfLegends`, and set **Local path** to `%LOCALAPPDATA%\HallOfLegends`. Not Documents: OneDrive can leave files "online only", where the game can't read them.
+2. Close WoW. Open **Command Prompt** and run this once (adjust the game path if yours is elsewhere):
+   `mklink /J "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\HallOfLegends" "%LOCALAPPDATA%\HallOfLegends\HallOfLegends"`
+3. **To update:** GitHub Desktop > **Fetch origin** > **Pull origin**, then `/reload` in game. Restart the game completely if the update adds new files (sounds or textures).
+
+Your settings and history live in the `WTF` folder, so none of this touches them. Nothing runs on a schedule: you update when you choose to.
+
+Without GitHub Desktop, download `HallOfLegends-v….zip` from the [latest release](https://github.com/Roselaine1/HallOfLegends/releases/latest). Unzip it so the `HallOfLegends` folder lands in `World of Warcraft\_forever_\Interface\AddOns\`.
+
+## Every award
+
+**Dungeons and raids**
+
+| Award | Spanish | Kind | What wins it |
+|---|---|---|---|
+| MVP | MVP | Glory | The best at their role's job |
+| Boss Slayer | Matajefes | Glory | Most damage to bosses |
+| Trash Compactor | Trituradora de Basura | Glory | Most damage on trash |
+| Big Bang | Big Bang | Glory | Highest DPS in a single fight |
+| Heavy Hitter | Golpe Pesado | Glory | Biggest single spell total in one fight |
+| Lifeline | Salvavidas | Glory | Most healing |
+| Bubble Wrap | Plástico de Burbujas | Glory | Most absorbed |
+| The Wall | La Muralla | Glory | Most damage taken, dying at most once |
+| The Librarian | ¡Silencio! | Glory | Most interrupts |
+| Cleanse Machine | Máquina de Limpieza | Glory | Most dispels |
+| Unkillable | Inmortal | Glory | Never died, took the most hits (not the tank) |
+| Overkill | Exceso de Fuerza | Glory | Most damage past dead |
+| Field Medic | Primeros Auxilios | Glory | Most healing by someone who isn't the healer (bandages count) |
+| Moonlighter | Doble Turno | Glory | A healer who also did real damage |
+| Workhorse | Incansable | Glory | In on the most fights |
+| Metronome | Metrónomo | Glory | The steadiest damage, fight after fight |
+| Clutch | Al Rescate | Glory | Carried boss kills with allies down |
+| Last One Standing | Último Aliento | Glory | Last one up in wipes |
+| Light on Their Feet | Pies Ligeros | Glory | Least avoidable damage taken |
+| Beast Master | Domabestias | Glory | Most pet damage |
+| Lucky Charm | Amuleto de la Suerte | Glory | Most blue and purple items |
+| Big Heart | Gran Corazón | Glory | Passed on the most items |
+| Swiss Army Knife | Navaja Suiza | Glory | Kicks, dispels and shields: a bit of everything |
+| Lionheart | Corazón de León | Glory | Lowest level in the group, above-average damage |
+| Late Bloomer | Calentando Motores | Glory | Damage up the most in the second half |
+| Floor Inspector | Alfombra Humana | Roast | Most time spent dead |
+| Magnet | Imán | Roast | Most damage taken without being the tank |
+| Fire Enthusiast | Amante del Fuego | Roast | Most avoidable damage taken |
+| Pacifist | Pacifista | Roast | The gentlest damage dealer |
+| Graveyard Speedrun | Rumbo al Cementerio | Roast | First to die the most often |
+| Wipe Lord | Coleccionista de Wipes | Roast | Most deaths in wipes |
+| Punching Bag | Saco de Boxeo | Roast | Most deaths |
+| Coffee Break | Pausa para el Café | Roast | Most time AFK |
+| Lag Monster | Monstruo del Lag | Roast | Most time disconnected |
+| Need Everything | ¡Lo Necesito Todo! | Roast | Most Need rolls |
+| Tourist | Turista | Roast | The least impact on the run |
+| Glass Cannon | Cañón de Cristal | Roast | Top damage, and the most deaths of the top two |
+| Peaked Early | Se Desinfló | Roast | Damage down the most in the second half |
+| Chatterbox | Cotorra | Fun | Most chat messages |
+| Strong Silent Type | Modo Silencio | Fun | Fewest chat messages |
+| Novelist | Novelista | Fun | Most characters typed |
+| Drama Club | Club de Teatro | Fun | Most emotes |
+| Loot Goblin | Goblin del Botín | Fun | Most items looted |
+| One-Trick Pony | Poni de un Solo Truco | Fun | Most of their damage from one spell |
+| Button Masher | Aporreabotones | Fun | Most different damage spells |
+
+**Battlegrounds**
+
+| Award | Spanish | Kind | What wins it |
+|---|---|---|---|
+| MVP | MVP | Glory | Killing blows, kills, damage, healing and objectives together |
+| Executioner | Golpe de Gracia | Glory | Most killing blows |
+| Bloodthirsty | Sed de Sangre | Glory | Most honorable kills |
+| Warmonger | Belicista | Glory | Most damage |
+| Field Surgeon | Cirugía de Campo | Glory | Most healing |
+| Untouchable | Intocable | Glory | Fewest deaths among those in the thick of it |
+| Objective Legend | Leyenda del Objetivo | Glory | Best at the objectives (flags, bases...) |
+| Honor Roll | Cuadro de Honor | Glory | Most honor |
+| Honor Donor | Donante de Honor | Roast | Most deaths |
+| Sightseer | Turista | Roast | The least impact on the match |
+
+**For whoever won nothing else** (small groups, so everyone gets on stage): Team Player (Espíritu de Equipo), Reliable (De Fiar), Good Vibes (Buena Vibra) and, for those who can be roasted, Along for the Ride (De Paseo). Each shows what that player did best.
+
+Awards need a clear winner: ties and tiny margins are skipped.
+
+## For the developer
+
+**Tests.** `python3 tests/run.py` (needs `pip install lupa`). It runs the addon in Lua 5.1 against a fake game (`tests/mocks.lua`) through dungeon runs, wipes, hidden numbers, ghosts, reloads, duos, battlegrounds, voting, chat and every window. GitHub runs it after every push.
+
+**Releasing.** Just push to `main`. Any push that changes the addon publishes a new release by itself and bumps the last number of `## Version:` (for example 1.0.0 to 1.0.1). Change the version yourself for bigger jumps. Pushes that only touch the README, tests or tools release nothing, and `[skip release]` in a commit message holds that push back.
+
+**Textures.** `python3 tools/make_textures.py HallOfLegends/Textures` draws the spotlight, glow, smoke, curtain, marble and confetti textures.
+
+| Path | What it is |
+|---|---|
+| `HallOfLegends/` | The addon itself (what goes in AddOns) |
+| `HallOfLegends/Tracker.lua` | Follows a run: fights, bosses, chat, loot, deaths, when it ends |
+| `HallOfLegends/Meter.lua` | Reads Blizzard's damage meter |
+| `HallOfLegends/Awards.lua` | Every award and the MVP |
+| `HallOfLegends/PotG.lua` | Play of the Game and the highlight cards |
+| `HallOfLegends/UI_*.lua` | The stage, the cinematic, the cards and the Hall |
+| `tests/` | Offline tests against a fake game |
+
+By Rose Laine. Licensed under the GNU GPL v3 (see `LICENSE.md`).

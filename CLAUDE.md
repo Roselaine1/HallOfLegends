@@ -1,0 +1,19 @@
+# Notes for Claude (from Rose)
+
+These apply to every chat that works on this repository.
+
+- **Rose updates her addons with GitHub Desktop** (Fetch origin, then Pull origin, then `/reload` or a game restart). There is no automatic updater, and she doesn't want one.
+- **Never add anything that runs on its own or runs downloaded code**: no scheduled tasks, no background updaters, no hidden PowerShell, no `-ExecutionPolicy Bypass` installers. Windows Defender flagged one as a Trojan in 2026.
+- **Keep the addon installable from a GitHub Desktop clone.** The addon lives in the `HallOfLegends/` subfolder; the README's `mklink /J` line points `AddOns\HallOfLegends` at it. Keep the folder name, or update the README.
+- **Other chats push here too.** Fetch before you push, rebase your commits on top, and never force-push over someone else's work. The release workflow may add "Version x.y.z [skip ci]" commits after a push.
+- **Run `python3 tests/run.py` before pushing** (needs `pip install lupa`); every line must be `ok`.
+
+## WoW: Forever facts this addon relies on
+
+- Interface 16001; `_Forever.toc` files; the modern client's API (Midnight-style).
+- **Secret values:** during fights (and some instance situations) many values come back hidden. Anything read from the game goes through `ns.Plain / ns.Num / ns.Str / ns.Call`; a hidden value is treated as "not yet" and read again after the fight.
+- **The combat log is closed to addons.** Numbers come from Blizzard's damage meter (`C_DamageMeter`), one session per fight, read after combat. Types used: DamageDone, HealingDone, Absorbs, Interrupts, Dispels, DamageTaken, AvoidableDamageTaken, Deaths (with `deathTimeSeconds`).
+- **No realms:** every character is "First Surname" (e.g. "Rose Laine"). Never cut names at a space or hyphen.
+- **Energy works like modern WoW** (no 2-second ticks), and Forever's minimap was redesigned (place minimap buttons by the minimap's real size).
+- Addon messages are throttled per prefix (about 10 at once, then 1 per second): this addon sends one per second at most.
+- `SendChatMessage` to SAY/YELL/EMOTE needs a hardware event outside instances; this addon only posts to party, raid, instance or guild, and only after a fight.

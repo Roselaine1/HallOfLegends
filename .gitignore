@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.zip
+
+# Your own sound files: kept on your computer, never uploaded.
+# Name them my_fanfare.ogg, my_award.ogg, my_roast.ogg, my_potg.ogg or my_vote.ogg in HallOfLegends/Sounds/.
+HallOfLegends/Sounds/my_*
