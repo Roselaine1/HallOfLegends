@@ -228,7 +228,7 @@ local function Build()
     bar:SetFrameLevel(f:GetFrameLevel() + 10)
     f.buttons = {}
     local defs = {
-        { key = "BTN_POTG", fn = function() if f.result then ns.PotGFX.Play(f.result, nil) end end },
+        { key = "PLAY", fn = function() if f.result then ns.PotGFX.Play(f.result, nil) end end },
         { key = "BTN_CARDS", fn = function() if f.result then ns.Cards.Show(f.result) end end },
         { key = "BTN_POST", fn = function() if f.result then ns.Announce.Post(f.result) end end },
         { key = "BTN_RESULTS", fn = function() if f.result and ns.Journal then ns.Journal.ShowRun(f.result.id, f.result) end end },
@@ -318,7 +318,7 @@ function St.Show(result, opts)
     U.Place(f, "stage", { "CENTER", UIParent, "CENTER", 0, 40 })
     f.title:SetText(ns.Upper(ns.L("TITLE", lang)))
     f.sub:SetText(Subtitle(result, lang))
-    for i, b in ipairs(f.buttons) do b:SetLabel(ns.L(b.key, lang)) end
+    for i, b in ipairs(f.buttons) do b:SetLabel(b.key == "PLAY" and ns.PlayName(result.kind, lang) or ns.L(b.key, lang)) end
     f.buttons[1]:SetEnabled(result.potg ~= nil)
     f.buttons[2]:SetEnabled(#(result.highlights or {}) > 0)
 

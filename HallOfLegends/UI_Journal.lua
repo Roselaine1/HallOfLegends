@@ -144,7 +144,7 @@ local function BuildRuns(page)
 
     local defs = {
         { key = "BTN_STAGE", fn = function() if J.selected then ns.Stage.Show(J.selected, { replay = true }) end end },
-        { key = "BTN_POTG", fn = function() if J.selected and J.selected.potg then ns.PotGFX.Play(J.selected, nil) end end },
+        { key = "PLAY", fn = function() if J.selected and J.selected.potg then ns.PotGFX.Play(J.selected, nil) end end },
         { key = "BTN_CARDS", fn = function() if J.selected then ns.Cards.Show(J.selected) end end },
         { key = "BTN_POST", fn = function() if J.selected then ns.Announce.Post(J.selected) end end },
         { key = "BTN_DELETE", fn = function()
@@ -185,7 +185,7 @@ local function FillDetail(page)
     if r.potg then
         local p = r.players[r.potg.name] or {}
         local w = ns.PotG.Where(r.potg, lang)
-        d.potg:SetText(ns.GOLD .. ns.L("POTG_SHORT") .. ":|r " .. ns.ColorName(r.potg.name, p.class) .. "  " ..
+        d.potg:SetText(ns.GOLD .. ns.PlayName(r.kind) .. ":|r " .. ns.ColorName(r.potg.name, p.class) .. "  " ..
             ns.PotG.Headline(r.potg, lang) .. (w ~= "" and (" " .. w) or ""))
     else d.potg:SetText("") end
     local counts, fav = ns.Results.VoteCounts(r)
@@ -202,7 +202,7 @@ local function FillDetail(page)
     for _, e in ipairs(r.awards or {}) do if not seen[e.id] then all[#all + 1] = e end end
     d.awards.offset = 0
     d.awards:SetData(all)
-    for _, b in ipairs(d.buttons) do b:SetLabel(ns.L(b.key)) end
+    for _, b in ipairs(d.buttons) do b:SetLabel(b.key == "PLAY" and ns.PlayName(r.kind) or ns.L(b.key)) end
     d.buttons[2]:SetEnabled(r.potg ~= nil)
 end
 
@@ -377,10 +377,25 @@ local function Build()
         f.tabs[i] = b
         local page = CreateFrame("Frame", nil, f)
         page:SetPoint("TOPLEFT", 20, -62)
-        page:SetPoint("BOTTOMRIGHT", -20, 20)
+        page:SetPoint("BOTTOMRIGHT", -20, 42)
         page:Hide()
         f.pages[t.id] = page
     end
+    -- footer: what's being counted right now, and buttons for everything else
+    f.status = U.Text(f, 11)
+    f.status:SetPoint("BOTTOMLEFT", 22, 16)
+    f.status:SetPoint("RIGHT", f, "RIGHT", -360, 0)
+    f.status:SetJustifyH("LEFT")
+    f.status:SetTextColor(0.8, 0.76, 0.68)
+    f.menuButton = U.Button(f, "", 150, 24, function(self) ns.Menu.Open(self) end)
+    f.menuButton:SetPoint("BOTTOMRIGHT", -20, 10)
+    f.endButton = U.Button(f, "", 170, 24, function() ns.Tracker.EndCommand(); ns.After(1, J.Refresh) end)
+    f.endButton:SetPoint("RIGHT", f.menuButton, "LEFT", -8, 0)
+    local acc = 0
+    f:SetScript("OnUpdate", function(_, dt)
+        acc = acc + (dt or 0)
+        if acc >= 1 then acc = 0; J.Footer() end
+    end)
     BuildRuns(f.pages.runs)
     BuildFame(f.pages.fame)
     ns.Options.Build(f.pages.settings)
@@ -389,8 +404,24 @@ local function Build()
     ns.On("HOL_LANGUAGE", function() if f:IsShown() then J.Refresh() end end)
 end
 
+function J.Footer()
+    if not f then return end
+    local run = ns.Tracker.Current()
+    local lang = ns.Lang()
+    if run then
+        f.status:SetText(ns.L("BAR_LINE", lang):format(run.instance or "?", #run.pulls, run.bossKills or 0,
+            ns.Duration(ns.Now() - (run.started or ns.Now()))))
+    else
+        f.status:SetText(ns.L("STATUS_NONE", lang))
+    end
+    f.endButton:SetShown(run ~= nil)
+    f.endButton:SetLabel(ns.L("BTN_END", lang))
+    f.menuButton:SetLabel(ns.L("BTN_MENU", lang))
+end
+
 function J.Refresh()
     if not f then return end
+    J.Footer()
     f.title:SetText(ns.L("TITLE"))
     for _, b in ipairs(f.tabs) do
         b:SetLabel(ns.L(b.key))

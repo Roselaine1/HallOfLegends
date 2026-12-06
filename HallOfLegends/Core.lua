@@ -44,7 +44,7 @@ ns.DEFAULTS = {
         finalBoss = true,       -- show the stage right after the last boss
         onLeave = true,         -- or when you leave the instance after a boss kill
         minGroup = 2,           -- 2 = duos get a stage too
-        potg = true,            -- Play of the Game before the stage
+        potg = true,            -- Play of the Dungeon before the stage
         cards = true,           -- highlight cards and voting after the stage
         roasts = "friends",     -- "all", "friends" (guild, friends and you) or "off"
         language = "auto",      -- "auto", "en" or "es"
@@ -53,6 +53,7 @@ ns.DEFAULTS = {
         scale = 1.0,
         minimap = true,
         minimapAngle = 200,
+        runBar = true,          -- a small bar during runs (click it for the menu, which can end the run)
         historyMax = 60,
         chat = {
             auto = false,        -- post to chat by itself when the stage opens
@@ -227,8 +228,8 @@ end)
 -- The AddOns menu button (Forever's addon compartment, if it has one).
 function HallOfLegends_OnCompartmentClick(_, button)
     if button == "RightButton" then
-        if ns.Commands.config then ns.Commands.config("") end
-    elseif ns.Commands[""] then
-        ns.Commands[""]("")
+        if ns.Menu then ns.Menu.Open(nil) end
+    elseif ns.Journal then
+        ns.Journal.Toggle()
     end
 end

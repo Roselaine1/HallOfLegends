@@ -168,7 +168,7 @@ function M.Snapshot(sid, run)
     return pull
 end
 
--- The spells behind a Play of the Game, read again for its own kind of number if the fight is
+-- The spells behind a Play of the Dungeon, read again for its own kind of number if the fight is
 -- still in the meter (healing for a lifesaver, hits taken for the wall...).
 function M.PotGSpells(sid, key, guid)
     if not (M.Available() and sid and guid) then return nil end

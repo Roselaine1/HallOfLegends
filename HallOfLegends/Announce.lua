@@ -1,8 +1,8 @@
 -- Hall of Legends — posting the results to chat.
--- Compact: a header with the MVP and Play of the Game, then the stage awards on one line.
--- Full: a line per award. Headline: just the MVP and the Play of the Game.
+-- Compact: a header with the MVP and the Play of the Dungeon (Raid, Battle), then the stage
+-- awards on one line. Full: a line per award. Headline: just the MVP and the star play.
 -- Bilingual: award names in English and Spanish, with just the numbers.
--- Raid marks make it easy to read: star for the MVP, circle for the Play of the Game, diamond
+-- Raid marks make it easy to read: star for the MVP, circle for the star play, diamond
 -- for glory, square for fun and skull for roasts.
 
 local _, ns = ...
@@ -57,9 +57,10 @@ local function PotGText(result, lang)
     local c = result.potg
     if not c then return nil end
     local l = Lang(lang)
-    local label = lang == "both" and "Play of the Game / Jugada de la Partida: %s" or ns.L("CHAT_POTG", l)
+    local name = lang == "both" and (ns.PlayName(result.kind, "en") .. " / " .. ns.PlayName(result.kind, "es"))
+        or ns.PlayName(result.kind, l)
     local where = ns.PotG.Where(c, l)
-    return MARK.potg .. " " .. label:format(c.name) .. " - " .. ns.PotG.Headline(c, l) .. (where ~= "" and (" " .. where) or "")
+    return MARK.potg .. " " .. ns.L("CHAT_POTG", l):format(name, c.name) .. " - " .. ns.PotG.Headline(c, l) .. (where ~= "" and (" " .. where) or "")
 end
 
 local function AwardText(e, lang)

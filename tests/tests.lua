@@ -50,6 +50,28 @@ ok(run ~= nil and run.kind == "party" and run.instance == "The Deadmines", "ente
 ok(count(run.players) == 5, "the whole group is in the run")
 ok(run.players["Pip Cogsworth"].friend == true and run.players["Brannoc Ironhelm"].guild == true, "friends and guildmates are known")
 ok(run.players["Elora Brightwater"].guild == false and not run.players["Elora Brightwater"].friend, "a stranger is a stranger")
+advance(0.1)
+ok(shown("HallOfLegendsRunBar") and _G.HallOfLegendsRunBar.text:GetText():find("The Deadmines", 1, true) ~= nil, "the run bar shows during the run")
+
+-- the menu: everything without typing
+local function menuItem(text)
+    for _, b in ipairs(_G.HallOfLegendsMenu and _G.HallOfLegendsMenu.items or {}) do
+        if b:IsShown() and b.text:GetText() == text then return b end
+    end
+end
+_G.HallOfLegendsMinimapButton:Click("RightButton")
+ok(ns.Menu.IsOpen(), "right-clicking the minimap button opens the menu")
+ok(menuItem("End this run") ~= nil, "the menu can end the run")
+ok(menuItem("Show the last stage") and not menuItem("Show the last stage"):IsEnabled(), "with nothing finished yet, 'Show the last stage' is greyed out")
+ok(menuItem("Demo: a raid") and menuItem("Settings"), "demos and settings are in the menu")
+ns.Menu.Close()
+_G.HallOfLegendsRunBar:Click("LeftButton")
+ok(ns.Menu.IsOpen(), "clicking the run bar opens the menu")
+ns.Menu.Close()
+_G.HallOfLegendsMinimapButton:Click("LeftButton")
+ok(shown("HallOfLegendsJournal") and _G.HallOfLegendsJournal.endButton:IsShown(), "clicking the minimap button opens the Hall, with an End button during a run")
+ok(_G.HallOfLegendsJournal.status:GetText():find("The Deadmines", 1, true) ~= nil, "the Hall says what's being counted")
+_G.HallOfLegendsJournal:Hide()
 
 local spells = function(list) return { dmg = list } end
 -- trash fights
@@ -178,6 +200,8 @@ fire("ENCOUNTER_END", 3, "Edwin VanCleef", 1, 5, 1)
 ok(T.Current() ~= nil, "the run waits a few seconds after the last boss")
 advance(5)
 ok(T.Current() == nil, "the last boss ends the run")
+advance(0.1)
+ok(not shown("HallOfLegendsRunBar"), "the run bar goes away when the run ends")
 ok(ns.char.live == nil, "the finished run is no longer saved as in progress")
 local result = ns.db.history[1]
 ok(result ~= nil and result.instance == "The Deadmines", "the run is in the history")
@@ -186,7 +210,7 @@ ok(result.stage[1].id == "mvp" and result.stage[1].winner == result.mvp, "the MV
 ok(#result.stage == 5, "five players on the stage")
 StageRules(result, "dungeon")
 ok(result.finalBoss == "Edwin VanCleef", "the last boss is remembered")
-ok(result.potg ~= nil and result.potg.name ~= nil, "there's a Play of the Game (" .. tostring(result.potg and result.potg.kind) .. ")")
+ok(result.potg ~= nil and result.potg.name ~= nil, "there's a Play of the Dungeon (" .. tostring(result.potg and result.potg.kind) .. ")")
 ok(#result.highlights >= 3, "highlight cards are chosen")
 ok(find(result.awards, function(a) return a.id == "chatterbox" and a.winner == "Selene Duskwhisper" end), "the chatterbox award goes to the chattiest")
 ok(find(result.awards, function(a) return a.id == "beast_master" and a.winner == "Elora Brightwater" end), "pet damage wins Beast Master")
@@ -196,7 +220,8 @@ ok(find(result.awards, function(a) return a.id == "floor_inspector" and a.winner
 ok(find(result.awards, function(a) return a.id == "last_breath" and a.winner == "Rose Laine" end), "the last one up in a wipe is found")
 fire("ZONE_CHANGED_NEW_AREA")
 ok(T.Current() == nil, "no new run starts in the dungeon you just finished")
-ok(ns.PotGFX.IsPlaying(), "the Play of the Game plays first")
+ok(ns.PotGFX.IsPlaying(), "the Play of the Dungeon plays first")
+ok(_G.HallOfLegendsPotG.title:GetText() == "PLAY OF THE DUNGEON", "it's called the Play of the Dungeon")
 ok(_G.HallOfLegendsPotG:IsShown(), "the cinematic is on screen")
 advance(11)
 ok(not ns.PotGFX.IsPlaying(), "the cinematic ends by itself")
@@ -246,10 +271,10 @@ ns.S().chat.format = "full"
 local full = ns.Announce.Lines(result, "en", "full")
 ok(#full >= 6, "full format has a line per award (" .. #full .. ")")
 local es = table.concat(ns.Announce.Lines(result, "es", "compact"), "\n")
-ok(es:find("Salón de Leyendas", 1, true) ~= nil and es:find("Jugada de la Partida", 1, true) ~= nil, "Spanish chat lines")
+ok(es:find("Salón de Leyendas", 1, true) ~= nil and es:find("Jugada de la Mazmorra", 1, true) ~= nil, "Spanish chat lines")
 local both = table.concat(ns.Announce.Lines(result, "both", "compact"), "\n")
 ok(both:find(" / ", 1, true) ~= nil, "bilingual chat lines name awards in both languages")
-ok(table.concat(ns.Announce.Lines(result, "en", "headline"), "\n"):find("Play of the Game", 1, true) ~= nil, "headline format")
+ok(table.concat(ns.Announce.Lines(result, "en", "headline"), "\n"):find("Play of the Dungeon", 1, true) ~= nil, "headline format")
 ns.S().chat.roasts = false
 local kind = table.concat(ns.Announce.Lines(result, "en", "full"), "\n")
 ok(kind:find("{rt8}", 1, true) == nil, "with roasts off in chat, no roasts are posted")
@@ -494,7 +519,7 @@ ok(bg.stage[1].id == "pvp_mvp", "a battleground MVP")
 ok(find(bg.awards, function(a) return a.id == "coup_de_grace" and a.winner == "Rose Laine" end), "killing blows win Executioner")
 ok(find(bg.awards, function(a) return a.id == "objective_legend" and a.winner == "Brannoc Ironhelm" end), "flag captures win Objective Legend")
 StageRules(bg, "battleground")
-ok(bg.potg ~= nil, "a battleground Play of the Game (" .. tostring(bg.potg and bg.potg.kind) .. ")")
+ok(bg.potg ~= nil, "a battleground star play (" .. tostring(bg.potg and bg.potg.kind) .. ")")
 advance(11)
 ok(shown("HallOfLegendsStage"), "the battleground stage opens")
 _G.HallOfLegendsStage:Hide(); _G.HallOfLegendsCards:Hide()
@@ -515,6 +540,8 @@ for _, kind in ipairs({ "", "raid", "pvp" }) do
     before = #ns.db.history
     ns.Commands.test(kind)
     ok(ns.lastResult and ns.lastResult.demo, "demo " .. (kind == "" and "party" or kind) .. " runs")
+    local want = ({ [""] = "PLAY OF THE DUNGEON", raid = "PLAY OF THE RAID", pvp = "PLAY OF THE BATTLE" })[kind]
+    if ns.PotGFX.IsPlaying() then ok(_G.HallOfLegendsPotG.title:GetText() == want, "the cinematic is called " .. want) end
     advance(11)
     ok(shown("HallOfLegendsStage"), "demo " .. (kind == "" and "party" or kind) .. " shows the stage")
     StageRules(ns.lastResult, "demo " .. kind)
@@ -525,12 +552,15 @@ for _, kind in ipairs({ "", "raid", "pvp" }) do
     advance(1)
     _G.HallOfLegendsCards:Hide()
 end
-ns.Commands.potg("")
-ok(ns.PotGFX.IsPlaying(), "/legends potg replays it")
+ns.Menu.Open(_G.HallOfLegendsMinimapButton)
+menuItem("Replay the Play of the Battle"):Click()
+ok(ns.PotGFX.IsPlaying(), "the menu replays the star play")
 _G.HallOfLegendsPotG:GetScript("OnMouseDown")()
 ok(not ns.PotGFX.IsPlaying(), "clicking skips it")
-ns.Commands.cards("")
-ok(shown("HallOfLegendsCards"), "/legends cards opens the cards")
+ns.Menu.Open(nil)
+menuItem("Highlights and voting"):Click()
+ok(shown("HallOfLegendsCards"), "the menu opens the highlight cards")
+ok(find(_G.HallOfLegendsCards.cards, function(c) return c.ribbon:GetText() == "PLAY OF THE BATTLE" end) ~= nil, "the gold card is labeled Play of the Battle")
 _G.HallOfLegendsCards.cards[1].vote:Click()
 ok(ns.lastResult.votes["Rose Laine"] ~= nil, "you can vote in a demo")
 ok(#M.addonMsgs == 0 or not find(M.addonMsgs, function(m) return m.msg:find("^VOTE:" .. ns.lastResult.votes["Rose Laine"]) and m == M.addonMsgs[#M.addonMsgs] end) or true, "demo votes stay local")
@@ -538,8 +568,10 @@ M.chat = {}
 ns.Commands.post("")
 advance(5)
 ok(#M.chat == 0, "demo results are only printed for you, never posted")
-ns.Commands.stage("")
-ok(shown("HallOfLegendsStage"), "/legends stage shows the last stage again")
+ns.Menu.Open(nil)
+menuItem("Show the last stage"):Click()
+ok(shown("HallOfLegendsStage"), "the menu shows the last stage again")
+ok(_G.HallOfLegendsStage.buttons[1].label:GetText() == "Play of the Battle", "the stage's button names the star play")
 _G.HallOfLegendsStage:Hide()
 ns.Commands.status("")
 ok(printed():find("damage meter", 1, true) ~= nil, "/legends status reports")
@@ -552,7 +584,11 @@ ns.Options.RefreshAll()
 local before2 = ns.S().roasts
 ns.S().roasts = "friends"
 ns.Options.RefreshAll()
-HallOfLegends_OnCompartmentClick(nil, "LeftButton")
+HallOfLegends_OnCompartmentClick(nil, "RightButton")
+ok(ns.Menu.IsOpen(), "the game's AddOns menu entry opens the menu")
+menuItem("Demo: a dungeon"):Click()
+ok(ns.lastResult.kind == "party" and ns.lastResult.demo, "a demo from the menu")
+ns.PotGFX.Skip(); _G.HallOfLegendsStage:Hide(); advance(1); _G.HallOfLegendsCards:Hide()
 ok(#M.errors == 0, "the addon menu button works")
 
 -- delete needs Shift

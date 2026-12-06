@@ -1,10 +1,10 @@
--- Hall of Legends — Play of the Game.
+-- Hall of Legends — Play of the Dungeon.
 --
 -- Every fight of the run is searched for standout moments: carrying a pull, a damage burst far
 -- above the group's usual, one huge spell, keeping everyone alive through the hardest-hitting
 -- fight, tanking it without falling, a string of interrupts, or finishing a boss with allies
 -- down. Boss fights count more, the last boss most of all, wipes less. The best moment is the
--- Play of the Game; the best moment of three other players become the highlight cards.
+-- Play of the Dungeon; the best moment of three other players become the highlight cards.
 
 local _, ns = ...
 local P = {}
@@ -139,7 +139,7 @@ local function PvPCandidates(ctx)
     return out
 end
 
--- The Play of the Game and up to four highlight cards (one per player).
+-- The Play of the Dungeon and up to four highlight cards (one per player).
 function P.Find(ctx)
     local list = ctx.kind == "pvp" and PvPCandidates(ctx) or PvECandidates(ctx)
     table.sort(list, function(a, b) return a.score > b.score end)

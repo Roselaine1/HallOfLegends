@@ -1,4 +1,5 @@
--- Hall of Legends — the Play of the Game cinematic.
+-- Hall of Legends — the Play of the Dungeon cinematic ("of the Raid" in raids, "of the Battle"
+-- in battlegrounds).
 -- The screen darkens behind letterbox bars, the title slams in, the player's model slides in
 -- mid-attack, and their moment plays back: the spells that made it, one after another, with
 -- the totals counting up. About ten seconds; click anywhere (or Skip) to jump to the stage.
@@ -186,7 +187,7 @@ function FX.Play(result, done)
     f.board:SetScale(math.max(0.2, math.min(sw / W, sh / H)))
     local barH = sh * 0.11
 
-    f.title:SetText(ns.L("PLAY_OF_THE_GAME", lang))
+    f.title:SetText(ns.Upper(ns.PlayName(result.kind, lang)))
     local where = ns.PotG.Where(c, lang)
     f.sub:SetText((result.instance or "") .. (where ~= "" and ("  ·  " .. where) or ""))
     f.kind:SetText(ns.Upper(ns.PotG.KindName(c, lang)))

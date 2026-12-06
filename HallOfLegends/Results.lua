@@ -1,6 +1,6 @@
 -- Hall of Legends — turning a finished run into results, keeping them, and putting on the show.
 --
--- History: the last runs (60 by default) with every award, the MVP, the Play of the Game and
+-- History: the last runs (60 by default) with every award, the MVP, the Play of the Dungeon and
 -- the votes. Hall of Fame: running totals per player across all your runs.
 
 local _, ns = ...
@@ -151,7 +151,7 @@ function R.AddVote(voter, target)
 end
 
 -- ------------------------------------------------------------------ the show
--- Play of the Game first (if on), then the stage; the highlight cards open when the stage closes.
+-- Play of the Dungeon first (if on), then the stage; the highlight cards open when the stage closes.
 function R.Present(result, opts)
     opts = opts or {}
     if not result then ns.Print(ns.L("NOTHING_YET")) return end

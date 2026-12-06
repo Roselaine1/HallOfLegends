@@ -1,5 +1,5 @@
 -- Hall of Legends — highlight cards and voting.
--- Four players' best moments of the run, side by side, with the Play of the Game in gold.
+-- Four players' best moments of the run, side by side, with the Play of the Dungeon in gold.
 -- Everyone in the group with Hall of Legends gets one vote; the card with the most votes is
 -- the Crowd Favorite, and votes count toward the Hall of Fame.
 
@@ -151,7 +151,7 @@ function Cd.Show(result)
             c.stripe:SetColorTexture(r, g, b, 1)
             c.glow:SetVertexColor(r, g, b, 0.22)
             U.SetBorderColor(c, potg and U.GOLD[1] or 0.4, potg and U.GOLD[2] or 0.35, potg and U.GOLD[3] or 0.3, potg and 1 or 0.8)
-            c.ribbon:SetText(potg and ns.L("PLAY_OF_THE_GAME", lang) or "")
+            c.ribbon:SetText(potg and ns.Upper(ns.PlayName(result.kind, lang)) or "")
             c.kind:SetText(ns.Upper(ns.PotG.KindName(h, lang)) .. "  " .. Value(h))
             c.name:SetText(h.name)
             c.name:SetTextColor(r, g, b)

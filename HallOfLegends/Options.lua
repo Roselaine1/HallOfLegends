@@ -120,6 +120,7 @@ function O.Build(parent)
     Add(Check(col, "SET_SOUNDS", function() return S().sounds end, function(v) S().sounds = v end), 26)
     Add(Check(col, "SET_SCREENSHOT", function() return S().screenshot end, function(v) S().screenshot = v end), 26)
     Add(Check(col, "SET_MINIMAP", function() return S().minimap end, function(v) S().minimap = v; O.Minimap() end), 26)
+    Add(Check(col, "SET_RUNBAR", function() return S().runBar ~= false end, function(v) S().runBar = v; ns.Menu.RefreshBar() end), 26)
     Add(Stepper(col, "SET_SCALE", function() return tonumber(S().scale) or 1 end,
         function(v) S().scale = math.floor(v * 100 + 0.5) / 100; O.Rescale() end, 0.5, 3, 0.1), 50)
 
@@ -217,8 +218,9 @@ function O.Minimap()
         border:SetSize(53, 53)
         border:SetPoint("TOPLEFT")
         mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
-        mini:SetScript("OnClick", function(_, button)
-            if button == "RightButton" then ns.Commands.config("") else ns.Commands[""]("") end
+        mini:SetScript("OnClick", function(self, button)
+            if GameTooltip then GameTooltip:Hide() end
+            if button == "RightButton" then ns.Menu.Open(self) else ns.Journal.Toggle() end
         end)
         mini:SetScript("OnDragStart", function(self)
             self:SetScript("OnUpdate", function()
@@ -233,8 +235,8 @@ function O.Minimap()
         mini:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
         U.Tooltip(mini, function(tt)
             tt:AddLine(ns.L("TITLE"), U.GOLD[1], U.GOLD[2], U.GOLD[3])
-            local lang = ns.Lang()
-            tt:AddLine(lang == "es" and "Clic: el Salón  ·  Clic derecho: ajustes" or "Click: the Hall  ·  Right-click: settings", 1, 1, 1)
+            ns.Menu.StatusLines(tt)
+            tt:AddLine(ns.L("MINI_HINT"), 0.7, 0.7, 0.7)
         end)
     end
     O.PlaceMinimap()

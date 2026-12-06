@@ -240,6 +240,7 @@ function T.Abandon()
     finishPending = nil
     Save()
     T.StopTicker()
+    ns.Fire("HOL_RUN_ABANDONED")
 end
 
 local function HasContent(r)

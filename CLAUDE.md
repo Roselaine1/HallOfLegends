@@ -6,6 +6,7 @@ These apply to every chat that works on this repository.
 - **Never add anything that runs on its own or runs downloaded code**: no scheduled tasks, no background updaters, no hidden PowerShell, no `-ExecutionPolicy Bypass` installers. Windows Defender flagged one as a Trojan in 2026.
 - **Keep the addon installable from a GitHub Desktop clone.** The addon lives in the `HallOfLegends/` subfolder; the README's `mklink /J` line points `AddOns\HallOfLegends` at it. Keep the folder name, or update the README.
 - **Other chats push here too.** Fetch before you push, rebase your commits on top, and never force-push over someone else's work. The release workflow may add "Version x.y.z [skip ci]" commits after a push.
+- **No slash commands for Rose.** She dislikes typing commands: every feature must be reachable with buttons (the minimap button's menu, the run bar, the Hall's buttons). Slash commands may exist, but never as the only way.
 - **Run `python3 tests/run.py` before pushing** (needs `pip install lupa`); every line must be `ok`.
 
 ## WoW: Forever facts this addon relies on

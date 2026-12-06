@@ -2,18 +2,18 @@
 
 An awards show after every dungeon, raid and battleground in **World of Warcraft: Forever** (interface 16001).
 
-When the last boss dies, the screen goes dark for the **Play of the Game**: the best moment of the run, replayed with the player's model and the spells that made it. Then velvet curtains part on the **stage**: the MVP on the tallest marble pedestal in the middle and four more award winners around them, each under a spotlight and doing their award's emote. After that come the **highlight cards**, where everyone in the group who has the addon votes for their favorite. Everything goes into your **Hall of Fame**.
+When the last boss dies, the screen goes dark for the **Play of the Dungeon** (the **Play of the Raid** in raids, the **Play of the Battle** in battlegrounds): the best moment of the run, replayed with the player's model and the spells that made it. Then velvet curtains part on the **stage**: the MVP on the tallest marble pedestal in the middle and four more award winners around them, each under a spotlight and doing their award's emote. After that come the **highlight cards**, where everyone in the group who has the addon votes for their favorite. Everything goes into your **Hall of Fame**.
 
 ## What it does
 
 - **About 60 awards.** Glory ("Boss Slayer", "The Wall", "The Librarian"), roasts ("Floor Inspector", "Fire Enthusiast", "Need Everything") and just-for-fun ones ("Chatterbox", "Strong Silent Type", "One-Trick Pony"). Every award has an English and a Spanish name. The full list is below.
 - **A fair MVP.** Each role is judged on its own job: damage for damage dealers, healing for healers, hits taken for tanks. Kicks, dispels and shields add a little, and deaths and standing in fire take a little off.
-- **Play of the Game.** Every fight is searched for a standout moment: carrying a pull, a damage burst far above the group's usual, one huge spell, keeping everyone up through the hardest-hitting fight, tanking it without falling, a string of interrupts, or finishing a boss with allies down. Boss fights count more, the last boss most of all. About ten seconds long; click to skip.
+- **Play of the Dungeon, Raid or Battle.** Every fight is searched for a standout moment: carrying a pull, a damage burst far above the group's usual, one huge spell, keeping everyone up through the hardest-hitting fight, tanking it without falling, a string of interrupts, or finishing a boss with allies down. Boss fights count more, the last boss most of all. About ten seconds long; click to skip.
 - **Highlight cards and voting.** Four players' best moments side by side. Everyone with Hall of Legends gets one vote, and the card with the most votes is the **Crowd Favorite**.
 - **Kind to strangers.** Roasts only go to your guild, your friends and you, unless you choose "Roast everyone" (or "No roasts"). Strangers only ever get glory.
-- **Chat posts in English, Spanish or both.** Compact (2 or 3 lines), full (a line per award) or just the MVP and Play of the Game. Raid marks make it easy to read: ★ MVP, ● Play of the Game, ◆ glory, ■ fun, ☠ roasts. It only posts when you press **Post to chat**, unless you turn on posting by itself. The window language and the chat language are set separately.
+- **Chat posts in English, Spanish or both.** Compact (2 or 3 lines), full (a line per award) or just the MVP and the star play. Raid marks make it easy to read: ★ MVP, ● Play of the Dungeon, ◆ glory, ■ fun, ☠ roasts. It only posts when you press **Post to chat**, unless you turn on posting by itself. The window language and the chat language are set separately.
 - **Hall of Fame.** Leaderboards across all your runs: MVPs, Plays of the Game, crowd votes, awards, glory, roasts and runs together. You can show everyone or just your guild and friends. Your own **trophy case** shows every award you've won.
-- **History.** Your last 60 runs, each with every award (not only the five on stage). From there you can bring back the stage, the Play of the Game or the cards, or post a run to chat.
+- **History.** Your last 60 runs, each with every award (not only the five on stage). From there you can bring back the stage, the Play of the Dungeon or the cards, or post a run to chat.
 - **Battlegrounds.** Awards come from the scoreboard: killing blows, honorable kills, damage, healing, deaths and objectives such as flag captures. Only your own team is on stage.
 - **Duos too.** Two players get a two-person stage. You can turn this off.
 - **Raids.** The five on stage are the most remarkable winners, and five **honorable mentions** run along the bottom.
@@ -25,7 +25,7 @@ Nothing runs alongside the game: it's the addon alone.
 ## When the stage appears
 
 - **Right after the last boss.** The addon reads the game's own Dungeon Journal, so Forever's new dungeons work too. It also knows the classic final bosses by name. Ragefire Chasm and The Stockade end when every boss is dead.
-- **When the group leader types `/legends end`.** Everyone in the group with the addon gets the stage. The command also works for skipped bosses and wing runs.
+- **When the group leader clicks End this run** (on the run bar, in the menu or in the Hall). Everyone in the group with the addon gets the stage. Use it for skipped bosses and wing runs.
 - **When you leave the instance after a boss kill.** This covers anything without a clear last boss. Dying and running back as a ghost doesn't count as leaving.
 - **When a battleground's scoreboard is final.**
 
@@ -35,23 +35,17 @@ The run in progress is saved with your character, so a crash or `/reload` loses 
 
 Forever closes the combat log to addons, so Hall of Legends reads **Blizzard's built-in damage meter**, one fight at a time, after each fight ends. During a fight the meter's numbers are hidden from addons, and they're read once the fight is over. Chat, emotes, loot rolls, time spent dead, AFK and disconnects are counted alongside.
 
-If the damage meter is turned off in the game's options, dungeons and raids get no stage. Turn it back on to get awards. `/legends status` tells you whether it's working.
+If the damage meter is turned off in the game's options, dungeons and raids get no stage. Turn it back on to get awards. The minimap button's tooltip tells you whether it's working.
 
-## Commands
+## Buttons (no typing)
 
-| Command | What it does |
-|---|---|
-| `/legends` | Open the Hall (your runs, the Hall of Fame and settings) |
-| `/legends stage` | Show the last stage again |
-| `/legends potg` | Replay the last Play of the Game |
-| `/legends cards` | The highlight cards and voting |
-| `/legends post` | Post the last results to chat |
-| `/legends end` | End the run now (the leader ends it for everyone with the addon) |
-| `/legends test` | A demo with made-up players: `/legends test raid`, `/legends test pvp` |
-| `/legends status` | What's being tracked right now |
-| `/legends config` | Settings |
+- **Minimap button:** click it to open the Hall (your runs, the Hall of Fame and settings). Right-click it for the **menu**. Its tooltip shows what's being counted right now. Drag it to move it around the minimap.
+- **The menu** has everything: open the Hall, show the last stage, replay the Play of the Dungeon, the highlight cards and voting, post to chat, **End this run**, demos (a dungeon, a raid, a battleground), the Hall of Fame and settings. The game's AddOns menu entry opens it too (right-click).
+- **The run bar:** a slim bar at the top of the screen while you're in a dungeon, raid or battleground. It shows the instance, fights, bosses and time. Click it for the menu, or drag it anywhere. You can turn it off in the settings.
+- **The Hall** has the same buttons along the bottom: what's being counted, **End this run** during a run, and **Menu**.
+- Every window can be dragged, and **Window size** in the settings makes them bigger or smaller. They're sized to your screen, so they read well even at a very small UI scale.
 
-`/hol` works too. Left-click the minimap button to open the Hall, and right-click it for settings. Drag the button to move it around the minimap. Every window can be dragged, and **Window size** in the settings makes them bigger or smaller (useful at a small UI scale).
+(Typing `/legends` also works, if you ever want it.)
 
 ## Install and update (GitHub Desktop)
 
@@ -151,7 +145,8 @@ Awards need a clear winner: ties and tiny margins are skipped.
 | `HallOfLegends/Tracker.lua` | Follows a run: fights, bosses, chat, loot, deaths, when it ends |
 | `HallOfLegends/Meter.lua` | Reads Blizzard's damage meter |
 | `HallOfLegends/Awards.lua` | Every award and the MVP |
-| `HallOfLegends/PotG.lua` | Play of the Game and the highlight cards |
+| `HallOfLegends/PotG.lua` | Play of the Dungeon and the highlight cards |
+| `HallOfLegends/UI_Menu.lua` | The menu and the run bar |
 | `HallOfLegends/UI_*.lua` | The stage, the cinematic, the cards and the Hall |
 | `tests/` | Offline tests against a fake game |
 
