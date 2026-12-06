@@ -546,7 +546,22 @@ for _, kind in ipairs({ "", "raid", "pvp" }) do
     ok(shown("HallOfLegendsStage"), "demo " .. (kind == "" and "party" or kind) .. " shows the stage")
     StageRules(ns.lastResult, "demo " .. kind)
     ok(#ns.db.history == before, "demos aren't saved")
-    if kind == "raid" then ok(#ns.lastResult.mentions >= 3, "a raid has honorable mentions") end
+    if kind == "raid" then
+        ok(#ns.lastResult.mentions >= 3, "a raid has honorable mentions")
+        local st = _G.HallOfLegendsStage
+        ok(st:GetHeight() == 680 + 64, "the stage grows to make room for them")
+        local left, right = math.huge, -math.huge
+        for _, m in ipairs(st.mentions) do
+            if m:IsShown() then
+                local p = m.__points[#m.__points]
+                left, right = math.min(left, p[4]), math.max(right, p[4] + m:GetWidth())
+            end
+        end
+        ok(left >= 60 and right <= 1120 - 60, "honorable mentions stay clear of the curtains (" .. left .. " to " .. right .. ")")
+        ok(math.abs(left - (1120 - right)) < 1, "honorable mentions are centered")
+    elseif kind == "" then
+        ok(_G.HallOfLegendsStage:GetHeight() == 680, "a party stage has no extra room")
+    end
     advance(7)
     _G.HallOfLegendsStage:Hide()
     advance(1)

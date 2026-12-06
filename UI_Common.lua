@@ -54,6 +54,24 @@ function U.Text(parent, size, font, flags, layer)
     return fs
 end
 
+-- Sets a line of text and shrinks its font (down to 70%) until it fits `maxW`, so long names and
+-- Spanish award names never spill out of their space. maxLines > 1 lets it wrap that far first.
+function U.Fit(fs, text, maxW, size, font, flags, maxLines)
+    fs:SetText(text or "")
+    maxLines = maxLines or 1
+    fs:SetWidth(maxW)
+    if fs.SetWordWrap then fs:SetWordWrap(maxLines > 1) end
+    if fs.SetMaxLines and maxLines > 1 then fs:SetMaxLines(maxLines) end
+    local s = size
+    while s > size * 0.7 do
+        pcall(fs.SetFont, fs, font or U.FONT, s, flags or "")
+        local w = fs:GetStringWidth() or 0
+        if w <= maxW * maxLines * 0.98 then break end
+        s = s - 1
+    end
+    return fs
+end
+
 -- A thin border of four lines.
 function U.Border(frame, r, g, b, a, size)
     size = size or 1
