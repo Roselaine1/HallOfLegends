@@ -2,7 +2,7 @@
 ## Title: Hall of Legends
 ## Notes: An awards show after every dungeon, raid and battleground: an MVP on a lit stage, the Play of the Dungeon, highlight cards with group voting, roasts (kind to strangers), chat posts in English or Spanish, and a Hall of Fame. Everything is on the minimap button.
 ## Author: Rose Laine
-## Version: 1.0.3
+## Version: 1.0.4
 ## IconTexture: Interface\Icons\INV_Crown_02
 ## SavedVariables: HallOfLegendsDB
 ## SavedVariablesPerCharacter: HallOfLegendsCharDB
