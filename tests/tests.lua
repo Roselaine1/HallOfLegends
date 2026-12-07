@@ -549,7 +549,7 @@ for _, kind in ipairs({ "", "raid", "pvp" }) do
     if kind == "raid" then
         ok(#ns.lastResult.mentions >= 3, "a raid has honorable mentions")
         local st = _G.HallOfLegendsStage
-        ok(st:GetHeight() == 680 + 64, "the stage grows to make room for them")
+        ok(st:GetHeight() == 680 + 52, "the stage grows to make room for them")
         local left, right = math.huge, -math.huge
         for _, m in ipairs(st.mentions) do
             if m:IsShown() then

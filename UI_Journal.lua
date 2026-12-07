@@ -276,17 +276,12 @@ local function BuildFame(page)
     -- trophy case: your awards as icons
     page.trophies = {}
     for i = 1, 60 do
-        local t = CreateFrame("Frame", nil, right)
-        t:SetSize(46, 46)
-        t:SetPoint("TOPLEFT", right, "TOPLEFT", 16 + ((i - 1) % 12) * 56, -54 - math.floor((i - 1) / 12) * 70)
-        t.icon = t:CreateTexture(nil, "ARTWORK")
-        t.icon:SetAllPoints()
-        t.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-        U.Border(t, U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.7, 1)
+        local t = U.Medallion(right, 54)
+        t:SetPoint("TOPLEFT", right, "TOPLEFT", 14 + ((i - 1) % 12) * 56, -50 - math.floor((i - 1) / 12) * 74)
         t.count = U.Text(t, 13, U.FONT, "OUTLINE")
-        t.count:SetPoint("BOTTOMRIGHT", -2, 2)
+        t.count:SetPoint("BOTTOMRIGHT", 2, 2)
         t.label = U.Text(t, 9)
-        t.label:SetPoint("TOP", t, "BOTTOM", 0, -2); t.label:SetWidth(54)
+        t.label:SetPoint("TOP", t, "BOTTOM", 0, 0)
         t:EnableMouse(true)
         U.Tooltip(t, function(tt, self)
             if not self.id then return end
@@ -322,9 +317,9 @@ local function FillFame(page)
             local it = list[i]
             t.id, t.n = it and it.id, it and it.n
             if it then
-                t.icon:SetTexture(it.icon)
+                t:SetIcon(it.icon)
                 t.count:SetText(it.n)
-                t.label:SetText(ns.Awards.Name(it.id, lang))
+                U.Fit(t.label, ns.Awards.Name(it.id, lang), 56, 9, nil, nil, 2)
                 t:Show()
             else
                 t:Hide()
@@ -359,9 +354,12 @@ local function Build()
     f:Hide()
     U.Movable(f, "journal")
     if UISpecialFrames then table.insert(UISpecialFrames, "HallOfLegendsJournal") end
-    local bg = U.Tex(f, "BACKGROUND", 1, 1, 1, 1)
+    local bg = U.Image(f, "BACKGROUND", "marble_dark", 0.4, 0.38, 0.42, 0.98, nil, -8)
     bg:SetAllPoints()
-    U.Gradient(bg, "VERTICAL", 0.02, 0.015, 0.02, 0.97, 0.09, 0.06, 0.1, 0.97)
+    bg:SetTexCoord(0, 1, 0, H / W)
+    local shade = U.Tex(f, "BACKGROUND", 1, 1, 1, 1, -6)
+    shade:SetAllPoints()
+    U.Gradient(shade, "VERTICAL", 0, 0, 0, 0.6, 0, 0, 0, 0.2)
     U.Border(f, U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.6, 2)
     f.title = U.Text(f, 26, U.TITLE, "OUTLINE")
     f.title:SetPoint("TOPLEFT", 20, -16)

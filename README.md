@@ -137,7 +137,7 @@ Awards need a clear winner: ties and tiny margins are skipped.
 
 **Releasing.** Just push to `main`. Any push that changes the addon publishes a new release by itself and bumps the last number of `## Version:` (for example 1.0.0 to 1.0.1). Change the version yourself for bigger jumps. Pushes that only touch the README, tests or tools release nothing, and `[skip release]` in a commit message holds that push back.
 
-**Textures.** `python3 tools/make_textures.py Textures` draws the spotlight, glow, smoke, curtain, marble and confetti textures.
+**Art.** The painted pictures (the hall, the velvet curtains, the spotlight beam, both marbles, the laurel medallion, the card frame and the Play of the Dungeon backdrop) are in `art/` as PNGs. `python3 tools/process_art.py` turns them into the game's textures in `Textures/`: power-of-two TGA files, with the medallion's and card frame's backgrounds cut out. To change a picture, replace its PNG in `art/` (same name) and run it again. `python3 tools/make_textures.py Textures` draws the small effects (glow, ring, smoke, vignette, sparkle, light streak, confetti).
 
 | Path | What it is |
 |---|---|
@@ -148,6 +148,8 @@ Awards need a clear winner: ties and tiny margins are skipped.
 | `PotG.lua` | Play of the Dungeon and the highlight cards |
 | `UI_Menu.lua` | The menu and the run bar |
 | `UI_*.lua` | The stage, the cinematic, the cards and the Hall |
+| `Textures/` | The textures the game loads |
+| `art/` | The painted source pictures (not in the release zip) |
 | `tests/` | Offline tests against a fake game |
 
 By Rose Laine. Licensed under the GNU GPL v3 (see `LICENSE.md`).

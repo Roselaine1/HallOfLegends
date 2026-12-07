@@ -8,48 +8,62 @@ local U = ns.UI
 local Cd = {}
 ns.Cards = Cd
 
-local W, H = 1010, 500
-local CW, CH = 232, 400
+local W, H = 1100, 520
+local CW, CH = 252, 380 -- the painted card frame's shape (2:3)
+local GAP, TOP = 16, -88
+-- the frame's empty window and its banner, as offsets from the card's corners
+local WIN_L, WIN_R, WIN_T, WIN_B = 31, 32, 38, 62
 local f
 
 local function Card(parent, i)
     local c = CreateFrame("Frame", nil, parent)
     c:SetSize(CW, CH)
-    c:SetPoint("TOPLEFT", parent, "TOPLEFT", 22 + (i - 1) * (CW + 14), -72)
+    c:SetPoint("TOPLEFT", parent, "TOPLEFT", 22 + (i - 1) * (CW + GAP), TOP)
+    -- a gold glow behind the Play of the Dungeon's card
+    c.halo = U.Image(c, "BACKGROUND", "glow", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0, "ADD", -8)
+    c.halo:SetSize(CW * 1.7, CH * 1.35)
+    c.halo:SetPoint("CENTER")
+    -- inside the window: a dark backdrop with the player's class color glowing behind the model
     c.bg = U.Tex(c, "BACKGROUND", 1, 1, 1, 1)
-    c.bg:SetAllPoints()
-    U.Gradient(c.bg, "VERTICAL", 0.03, 0.025, 0.03, 0.97, 0.14, 0.11, 0.14, 0.97)
-    c.stripe = U.Tex(c, "ARTWORK", 1, 1, 1, 1)
-    c.stripe:SetPoint("TOPLEFT"); c.stripe:SetPoint("TOPRIGHT"); c.stripe:SetHeight(5)
-    U.Border(c, 0.4, 0.35, 0.3, 0.8, 1)
+    c.bg:SetPoint("TOPLEFT", WIN_L, -WIN_T); c.bg:SetPoint("BOTTOMRIGHT", -WIN_R, WIN_B)
+    U.Gradient(c.bg, "VERTICAL", 0.02, 0.015, 0.02, 1, 0.12, 0.09, 0.12, 1)
     c.glow = U.Image(c, "BORDER", "glow", 1, 1, 1, 0.25, "ADD")
-    c.glow:SetSize(CW * 1.2, 200)
-    c.glow:SetPoint("TOP", c, "TOP", 0, -10)
-    c.model = U.ModelBox(c, CW - 20, 190)
-    c.model:SetPoint("TOP", c, "TOP", 0, -12)
+    c.glow:SetSize(CW * 1.05, 190)
+    c.glow:SetPoint("TOP", c, "TOP", 0, -WIN_T)
+    c.frame = U.Image(c, "ARTWORK", "card_frame")
+    c.frame:SetAllPoints()
+    c.model = U.ModelBox(c, CW - WIN_L - WIN_R - 6, 146)
+    c.model:SetPoint("TOP", c, "TOP", 0, -WIN_T - 4)
     c.ribbon = U.Text(c, 12, U.FONT, "OUTLINE")
-    c.ribbon:SetPoint("TOP", c, "TOP", 0, -10)
+    c.ribbon:SetPoint("BOTTOM", c, "TOP", 0, 2)
     c.ribbon:SetTextColor(U.GOLD[1], U.GOLD[2], U.GOLD[3])
     c.kind = U.Text(c, 13, U.FONT, "OUTLINE")
-    c.kind:SetPoint("TOP", c.model, "BOTTOM", 0, -6)
+    c.kind:SetPoint("TOP", c.model, "BOTTOM", 0, -2)
     c.kind:SetTextColor(U.GOLD[1], U.GOLD[2], U.GOLD[3])
     c.name = U.Text(c, 17, U.TITLE, "OUTLINE")
-    c.name:SetPoint("TOP", c.kind, "BOTTOM", 0, -4)
-    c.name:SetWidth(CW - 16)
+    c.name:SetPoint("TOP", c.kind, "BOTTOM", 0, -3)
     c.headline = U.Text(c, 12)
-    c.headline:SetPoint("TOP", c.name, "BOTTOM", 0, -6)
-    c.headline:SetWidth(CW - 22)
+    c.headline:SetPoint("TOP", c.name, "BOTTOM", 0, -4)
     c.where = U.Text(c, 11)
-    c.where:SetPoint("TOP", c.headline, "BOTTOM", 0, -4)
-    c.where:SetWidth(CW - 22)
+    c.where:SetPoint("TOP", c.headline, "BOTTOM", 0, -3)
     c.where:SetTextColor(0.7, 0.68, 0.62)
-    c.votes = U.Text(c, 13, U.FONT, "OUTLINE")
-    c.votes:SetPoint("BOTTOM", c, "BOTTOM", 0, 46)
-    c.vote = U.Button(c, "", CW - 40, 26, function(self) Cd.Vote(self:GetParent()) end)
-    c.vote:SetPoint("BOTTOM", c, "BOTTOM", 0, 12)
     c.favorite = U.Text(c, 14, U.TITLE, "OUTLINE")
-    c.favorite:SetPoint("BOTTOM", c.votes, "TOP", 0, 4)
+    c.favorite:SetPoint("BOTTOM", c, "BOTTOM", 0, WIN_B + 6)
     c.favorite:SetTextColor(1, 0.85, 0.4)
+    -- the vote button is the frame's banner
+    local v = CreateFrame("Button", nil, c)
+    v:SetSize(150, 28)
+    v:SetPoint("BOTTOM", c, "BOTTOM", 0, 33)
+    local hl = U.Image(v, "HIGHLIGHT", "glow", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.35, "ADD")
+    hl:SetAllPoints()
+    v.label = U.Text(v, 13, U.FONT, "OUTLINE")
+    v.label:SetPoint("CENTER", 0, 1)
+    v.label:SetTextColor(1, 0.9, 0.62)
+    v:SetScript("OnClick", function(self) Cd.Vote(self:GetParent()) end)
+    v:SetScript("OnEnable", function(self) self.label:SetTextColor(1, 0.9, 0.62) end)
+    v:SetScript("OnDisable", function(self) self.label:SetTextColor(0.75, 0.72, 0.66) end)
+    function v:SetLabel(t) self.label:SetText(t) end
+    c.vote = v
     c:EnableMouse(true)
     c:SetScript("OnEnter", function(self) if self.model.model:IsShown() then U.Animation(self.model, 68) end end)
     c:SetScript("OnLeave", function(self) U.Animation(self.model, 0) end)
@@ -66,9 +80,12 @@ local function Build()
     f:Hide()
     U.Movable(f, "cards")
     if UISpecialFrames then table.insert(UISpecialFrames, "HallOfLegendsCards") end
-    local bg = U.Tex(f, "BACKGROUND", 1, 1, 1, 1)
+    local bg = U.Image(f, "BACKGROUND", "marble_dark", 0.42, 0.4, 0.44, 0.98, nil, -8)
     bg:SetAllPoints()
-    U.Gradient(bg, "VERTICAL", 0.02, 0.015, 0.02, 0.97, 0.08, 0.05, 0.09, 0.97)
+    bg:SetTexCoord(0, 1, 0, H / W)
+    local shade = U.Tex(f, "BACKGROUND", 1, 1, 1, 1, -6)
+    shade:SetAllPoints()
+    U.Gradient(shade, "VERTICAL", 0, 0, 0, 0.55, 0, 0, 0, 0.15)
     U.Border(f, U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.6, 2)
     f.title = U.Text(f, 28, U.TITLE, "OUTLINE")
     f.title:SetPoint("TOP", 0, -14)
@@ -100,15 +117,17 @@ function Cd.Refresh()
     for _, c in ipairs(f.cards) do
         if c.data then
             local n = counts[c.data.name] or 0
-            c.votes:SetText(n == 1 and ns.L("VOTE_1", lang) or ns.L("VOTES", lang):format(n))
+            local tally = n == 1 and ns.L("VOTE_1", lang) or ns.L("VOTES", lang):format(n)
             c.favorite:SetText(fav == c.data.name and ns.L("CROWD_FAVORITE", lang) or "")
+            local word
             if mine then
-                c.vote:SetLabel(mine == c.data.name and ns.L("VOTED", lang) or ns.L("BTN_VOTE", lang))
+                word = mine == c.data.name and ns.L("VOTED", lang) or nil
                 c.vote:SetEnabled(false)
             else
-                c.vote:SetLabel(ns.L("BTN_VOTE", lang))
+                word = not r.old and ns.L("BTN_VOTE", lang) or nil
                 c.vote:SetEnabled(not r.old)
             end
+            U.Fit(c.vote.label, word and (word .. "  ·  " .. tally) or tally, 140, 13, U.FONT, "OUTLINE")
         end
     end
 end
@@ -148,18 +167,19 @@ function Cd.Show(result)
             local p = result.players[h.name] or {}
             local r, g, b = ns.ClassRGB(p.class)
             local potg = result.potg and result.potg.name == h.name and result.potg.kind == h.kind
-            c.stripe:SetColorTexture(r, g, b, 1)
-            c.glow:SetVertexColor(r, g, b, 0.22)
-            U.SetBorderColor(c, potg and U.GOLD[1] or 0.4, potg and U.GOLD[2] or 0.35, potg and U.GOLD[3] or 0.3, potg and 1 or 0.8)
-            U.Fit(c.ribbon, potg and ns.Upper(ns.PlayName(result.kind, lang)) or "", CW - 16, 12, U.FONT, "OUTLINE")
-            U.Fit(c.kind, ns.Upper(ns.PotG.KindName(h, lang)) .. "  " .. Value(h), CW - 16, 13, U.FONT, "OUTLINE")
-            U.Fit(c.name, h.name, CW - 16, 17, U.TITLE, "OUTLINE")
+            c.glow:SetVertexColor(r, g, b, 0.28)
+            if potg then c.frame:SetVertexColor(1, 0.9, 0.62, 1) else c.frame:SetVertexColor(0.86, 0.86, 0.86, 1) end
+            c.halo:SetVertexColor(U.GOLD[1], U.GOLD[2], U.GOLD[3], potg and 0.4 or 0)
+            U.Fit(c.ribbon, potg and ns.Upper(ns.PlayName(result.kind, lang)) or "", CW + GAP - 4, 12, U.FONT, "OUTLINE")
+            U.Fit(c.kind, ns.Upper(ns.PotG.KindName(h, lang)) .. "  " .. Value(h), CW - WIN_L - WIN_R - 8, 13, U.FONT, "OUTLINE")
+            U.Fit(c.name, h.name, CW - WIN_L - WIN_R - 8, 17, U.TITLE, "OUTLINE")
             c.name:SetTextColor(r, g, b)
-            c.headline:SetText(ns.PotG.Headline(h, lang))
-            c.where:SetText(ns.PotG.Where(h, lang))
+            local inner = CW - WIN_L - WIN_R - 10
+            U.Fit(c.headline, ns.PotG.Headline(h, lang), inner, 12, nil, nil, 3)
+            U.Fit(c.where, ns.PotG.Where(h, lang), inner, 11)
             U.ShowPerson(c.model, U.Person(result, h.name), { anim = 0, zoom = 0.55, dist = 1, facing = 0.15 })
-            c.x0 = (W - (n * CW + (n - 1) * 14)) / 2 + (i - 1) * (CW + 14)
-            c:SetPoint("TOPLEFT", f, "TOPLEFT", c.x0, -72)
+            c.x0 = (W - (n * CW + (n - 1) * GAP)) / 2 + (i - 1) * (CW + GAP)
+            c:SetPoint("TOPLEFT", f, "TOPLEFT", c.x0, TOP)
             c:SetAlpha(0)
         else
             c:Hide()
@@ -173,7 +193,7 @@ function Cd.Show(result)
             if c.data then
                 local a = U.Out(U.Span(time, (i - 1) * 0.15, (i - 1) * 0.15 + 0.4))
                 c:SetAlpha(a)
-                c:SetPoint("TOPLEFT", f, "TOPLEFT", c.x0, -72 - 24 * (1 - a))
+                c:SetPoint("TOPLEFT", f, "TOPLEFT", c.x0, TOP - 24 * (1 - a))
             end
         end
     end)

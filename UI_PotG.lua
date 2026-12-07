@@ -22,7 +22,12 @@ local function Build()
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:EnableMouse(true)
     f:Hide()
-    f.dim = U.Tex(f, "BACKGROUND", 0, 0, 0, 0.88)
+    -- the painted backdrop (light bursting from the left, where the hero stands), over black
+    f.black = U.Tex(f, "BACKGROUND", 0, 0, 0, 1, -8)
+    f.black:SetAllPoints()
+    f.backdrop = U.Image(f, "BACKGROUND", "potg_backdrop", 1, 1, 1, 1, nil, -7)
+    f.backdrop:SetAllPoints()
+    f.dim = U.Tex(f, "BACKGROUND", 0, 0, 0, 0.25, -6)
     f.dim:SetAllPoints()
     f.vig = U.Image(f, "BACKGROUND", "vignette", 1, 1, 1, 1)
     f.vig:SetAllPoints()
@@ -55,7 +60,7 @@ local function Build()
     f.glow:SetPoint("CENTER", c, "LEFT", 330, -60)
     f.ring = U.Image(c, "ARTWORK", "ring", 1, 1, 1, 0, "ADD")
     f.ring:SetPoint("CENTER", f.glow, "CENTER")
-    f.smoke = U.Image(c, "BACKGROUND", "smoke", 0.4, 0.35, 0.5, 0, "BLEND")
+    f.smoke = U.Image(c, "BORDER", "smoke", 0.4, 0.35, 0.5, 0, "BLEND")
     f.smoke:SetSize(620, 360)
     f.smoke:SetPoint("CENTER", f.glow, "CENTER", 0, -170)
     f.modelBox = U.ModelBox(c, 440, 560)
@@ -185,6 +190,15 @@ function FX.Play(result, done)
 
     local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
     f.board:SetScale(math.max(0.2, math.min(sw / W, sh / H)))
+    -- cover the screen with the backdrop: crop the top and bottom, or the sides (keeping the left)
+    local img, scr = 1376 / 768, (sw or 16) / math.max(1, sh or 9)
+    if scr > img then
+        local v = (1 - img / scr) / 2
+        f.backdrop:SetTexCoord(0, 1, v, 1 - v)
+    else
+        local u = 1 - scr / img
+        f.backdrop:SetTexCoord(u * 0.25, 1 - u * 0.75, 0, 1)
+    end
     local barH = sh * 0.11
 
     f.title:SetText(ns.Upper(ns.PlayName(result.kind, lang)))
@@ -237,7 +251,8 @@ function FX.Play(result, done)
     local Span, Out = U.Span, U.Out
     U.Animate(f, DURATION, function(_, time)
         local a = Out(Span(time, 0, 0.35))
-        f.dim:SetAlpha(a); f.vig:SetAlpha(a)
+        f.black:SetAlpha(a); f.dim:SetAlpha(0.25 * a); f.vig:SetAlpha(a)
+        f.backdrop:SetAlpha(Out(Span(time, 0.1, 0.9)))
         f.top:SetHeight(math.max(1, barH * a)); f.bottom:SetHeight(math.max(1, barH * a))
         -- title slam
         local ts = Span(time, 0.25, 0.85)
@@ -251,7 +266,7 @@ function FX.Play(result, done)
         f.modelBox:SetAlpha(ms)
         f.modelBox:SetPoint("CENTER", f.glow, "CENTER", -160 * (1 - ms), 0)
         f.glow:SetVertexColor(r, g, b, 0.55 * ms + 0.1 * math.sin(time * 2.4) * ms)
-        f.smoke:SetAlpha(0.35 * ms)
+        f.smoke:SetAlpha(0.2 * ms)
         local rs = Span(time, 0.95, 1.7)
         f.ring:SetSize(80 + 700 * Out(rs), 80 + 700 * Out(rs))
         f.ring:SetVertexColor(r, g, b, rs > 0 and 0.9 * (1 - rs) or 0)

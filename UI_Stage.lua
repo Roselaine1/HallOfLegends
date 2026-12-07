@@ -1,7 +1,9 @@
 -- Hall of Legends — the awards stage.
--- Velvet curtains part, spotlights come on one by one, and five players stand on marble
--- pedestals doing their award's emote: the MVP in the middle on the tallest one. Big groups
--- get honorable mentions along the bottom. Hover anyone for the details.
+-- Velvet curtains part on a great hall of heroes, spotlights come on one by one, and five
+-- players stand on marble pedestals doing their award's emote: the MVP in the middle on the
+-- tallest one, in front of the stairs. Big groups get honorable mentions on a dark marble band
+-- below. Hover anyone for the details. (Painted art: Textures/hall, curtain, beam, marble_*,
+-- medallion; the sources are in art/.)
 
 local _, ns = ...
 local U = ns.UI
@@ -10,15 +12,16 @@ ns.Stage = St
 
 local W, H = 1120, 680
 local FLOOR = 170     -- height of the floor line above the bottom of the hall
-local MENTIONS_H = 64 -- extra room under the hall for honorable mentions (raids, battlegrounds)
+local BAND_H = 112    -- the dark marble band for honorable mentions (raids, battlegrounds)...
+local MENTIONS_H = 52 -- ...which takes the empty floor under the plaques plus this much more
 local MW, MH = 188, 46 -- one honorable mention
 -- center, inner left, inner right, outer left, outer right
 local SLOTS = {
-    { x = 0, ped = 96, mw = 250, mh = 330, big = true },
-    { x = -225, ped = 64, mw = 205, mh = 275 },
-    { x = 225, ped = 64, mw = 205, mh = 275 },
-    { x = -430, ped = 40, mw = 190, mh = 255 },
-    { x = 430, ped = 40, mw = 190, mh = 255 },
+    { x = 0, ped = 100, mw = 250, mh = 320, big = true, medal = 84 },
+    { x = -225, ped = 74, mw = 205, mh = 265, medal = 66 },
+    { x = 225, ped = 74, mw = 205, mh = 265, medal = 66 },
+    { x = -430, ped = 54, mw = 190, mh = 245, medal = 52 },
+    { x = 430, ped = 54, mw = 190, mh = 245, medal = 52 },
 }
 local CONFETTI = 46
 local f
@@ -28,34 +31,31 @@ local function Pedestal(parent, hall, slot)
     local p = CreateFrame("Frame", nil, parent)
     p:SetSize(w, slot.ped)
     p:SetPoint("BOTTOM", hall, "BOTTOM", slot.x, FLOOR)
-    local stone = U.Image(p, "ARTWORK", "marble", 0.78, 0.74, 0.70, 1)
+    local stone = U.Image(p, "ARTWORK", "marble_light", 0.74, 0.72, 0.69, 1)
     stone:SetAllPoints()
+    -- a piece of the marble at its real shape, a different piece for each pedestal
+    local v = (slot.x + 450) / 900 * 0.45
+    stone:SetTexCoord(0, 1, v, math.min(1, v + slot.ped / w))
     local shade = U.Tex(p, "ARTWORK", 1, 1, 1, 1, 1)
     shade:SetAllPoints()
     U.Gradient(shade, "VERTICAL", 0, 0, 0, 0.65, 0, 0, 0, 0.05)
-    local cap = U.Tex(p, "OVERLAY", 0.95, 0.92, 0.88, 0.9)
+    local cap = U.Tex(p, "OVERLAY", 0.84, 0.81, 0.76, 0.9)
     cap:SetPoint("TOPLEFT", -6, 6); cap:SetPoint("TOPRIGHT", 6, 6); cap:SetHeight(8)
     local trim = U.Tex(p, "OVERLAY", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.9)
     trim:SetPoint("TOPLEFT", cap, "BOTTOMLEFT", 6, 0); trim:SetPoint("TOPRIGHT", cap, "BOTTOMRIGHT", -6, 0); trim:SetHeight(2)
     local base = U.Tex(p, "OVERLAY", 0.2, 0.18, 0.16, 1)
     base:SetPoint("BOTTOMLEFT", -6, 0); base:SetPoint("BOTTOMRIGHT", 6, 0); base:SetHeight(6)
-    -- the award's icon on the front
-    local frame = CreateFrame("Frame", nil, p)
-    local size = slot.big and 44 or 34
-    frame:SetSize(size + 4, size + 4)
-    frame:SetPoint("CENTER", p, "CENTER", 0, -2)
-    local edge = U.Tex(frame, "BACKGROUND", U.GOLD[1], U.GOLD[2], U.GOLD[3], 1)
-    edge:SetAllPoints()
-    p.icon = frame:CreateTexture(nil, "ARTWORK")
-    p.icon:SetPoint("TOPLEFT", 2, -2); p.icon:SetPoint("BOTTOMRIGHT", -2, 2)
-    p.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    -- the award's icon in the gold medallion on the front
+    p.medal = U.Medallion(p, slot.medal)
+    p.medal:SetPoint("CENTER", p, "CENTER", 0, -1)
+    p.medal:SetFrameLevel(p:GetFrameLevel() + 2)
     return p
 end
 
 local function Slot(parent, hall, slot, i)
     local s = {}
     s.def = slot
-    s.spot = U.Image(parent, "BORDER", "spot", 1, 0.95, 0.8, 0, "ADD")
+    s.spot = U.Image(parent, "BORDER", "beam", 1, 0.96, 0.88, 0, "ADD")
     s.spot:SetSize(slot.mw * 1.6, H - 90 - (FLOOR - 30))
     s.spot:SetPoint("BOTTOM", hall, "BOTTOM", slot.x, FLOOR - 30)
     s.pool = U.Image(parent, "BORDER", "glow", 1, 0.9, 0.7, 0, "ADD")
@@ -97,8 +97,9 @@ local function Curtain(parent, side)
     c:SetFrameLevel(parent:GetFrameLevel() + 8)
     c:SetPoint("TOP" .. side, parent, "TOP" .. side, 0, 0)
     c:SetPoint("BOTTOM" .. side, parent, "BOTTOM" .. side, 0, 0)
-    local t = U.Image(c, "ARTWORK", "curtain", 0.55, 0.06, 0.09, 1)
+    local t = U.Image(c, "ARTWORK", "curtain", 1, 1, 1, 1)
     t:SetAllPoints()
+    c.tex, c.side = t, side
     local edge = U.Tex(c, "OVERLAY", 1, 1, 1, 1)
     edge:SetWidth(40)
     if side == "LEFT" then
@@ -108,9 +109,14 @@ local function Curtain(parent, side)
         edge:SetPoint("TOPLEFT"); edge:SetPoint("BOTTOMLEFT")
         U.Gradient(edge, "HORIZONTAL", 0, 0, 0, 0.55, 0, 0, 0, 0)
     end
-    local fringe = U.Tex(c, "OVERLAY", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.85)
-    fringe:SetPoint("BOTTOMLEFT"); fringe:SetPoint("BOTTOMRIGHT"); fringe:SetHeight(4)
     return c
+end
+
+-- Opening the curtains shows less of the fabric instead of squashing it.
+local function CurtainWidth(c, w)
+    c:SetWidth(w)
+    local frac = math.max(0.01, math.min(1, w / (W / 2)))
+    if c.side == "LEFT" then c.tex:SetTexCoord(1 - frac, 1, 0, 1) else c.tex:SetTexCoord(0, frac, 0, 1) end
 end
 
 local function Build()
@@ -130,21 +136,25 @@ local function Build()
     f.hall = hall
 
     -- the hall: dark back wall, columns, a gold rail, the floor
-    local bg = U.Tex(f, "BACKGROUND", 1, 1, 1, 1)
+    local bg = U.Tex(f, "BACKGROUND", 0, 0, 0, 1, -8)
     bg:SetAllPoints()
-    U.Gradient(bg, "VERTICAL", 0.02, 0.015, 0.025, 1, 0.09, 0.05, 0.11, 1)
-    for _, x in ipairs({ -330, -110, 110, 330 }) do
-        local col = U.Image(f, "BACKGROUND", "marble", 0.35, 0.3, 0.38, 0.22)
-        col:SetSize(54, H - FLOOR - 70)
-        col:SetPoint("BOTTOM", hall, "BOTTOM", x, FLOOR)
-    end
-    local floor = U.Image(f, "BORDER", "marble", 0.32, 0.27, 0.24, 1)
-    floor:SetPoint("TOPLEFT", hall, "BOTTOMLEFT", 0, FLOOR); floor:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT")
-    local floorShade = U.Tex(f, "BORDER", 1, 1, 1, 1, 1)
-    floorShade:SetAllPoints(floor)
-    U.Gradient(floorShade, "VERTICAL", 0, 0, 0, 0.85, 0, 0, 0, 0.35)
-    local rail = U.Tex(f, "BORDER", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.75, 2)
-    rail:SetPoint("BOTTOMLEFT", hall, "BOTTOMLEFT", 0, FLOOR); rail:SetPoint("BOTTOMRIGHT", hall, "BOTTOMRIGHT", 0, FLOOR); rail:SetHeight(2)
+    local backdrop = U.Image(f, "BACKGROUND", "hall", 0.78, 0.76, 0.8, 1, nil, -6)
+    backdrop:SetAllPoints(hall)
+    -- darker at the top (so the title reads over the rose window) and at the bottom (the plaques)
+    local top = U.Tex(f, "BACKGROUND", 1, 1, 1, 1, -4)
+    top:SetPoint("TOPLEFT", hall, "TOPLEFT"); top:SetPoint("TOPRIGHT", hall, "TOPRIGHT"); top:SetHeight(H * 0.3)
+    U.Gradient(top, "VERTICAL", 0, 0, 0, 0, 0, 0, 0, 0.82)
+    local low = U.Tex(f, "BACKGROUND", 1, 1, 1, 1, -4)
+    low:SetPoint("BOTTOMLEFT", hall, "BOTTOMLEFT"); low:SetPoint("BOTTOMRIGHT", hall, "BOTTOMRIGHT"); low:SetHeight(FLOOR + 30)
+    U.Gradient(low, "VERTICAL", 0, 0, 0, 0.88, 0, 0, 0, 0)
+    -- the dark marble band under the hall (only there when there are honorable mentions)
+    local band = U.Image(f, "BACKGROUND", "marble_dark", 0.55, 0.52, 0.55, 1, nil, -3)
+    band:SetPoint("BOTTOMLEFT"); band:SetPoint("BOTTOMRIGHT"); band:SetHeight(BAND_H)
+    band:SetTexCoord(0, 1, 0, BAND_H / W)
+    f.band = band
+    f.bandLine = U.Tex(f, "BORDER", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.8)
+    f.bandLine:SetPoint("BOTTOMLEFT", 0, BAND_H); f.bandLine:SetPoint("BOTTOMRIGHT", 0, BAND_H)
+    f.bandLine:SetHeight(2)
     f.floorGlow = U.Image(f, "BORDER", "glow", 1, 0.85, 0.6, 0.18, "ADD")
     f.floorGlow:SetSize(W * 0.9, 110)
     f.floorGlow:SetPoint("CENTER", hall, "BOTTOM", 0, FLOOR)
@@ -176,11 +186,9 @@ local function Build()
         bgm:SetAllPoints()
         U.Gradient(bgm, "VERTICAL", 0.02, 0.015, 0.02, 0.85, 0.12, 0.09, 0.1, 0.85)
         U.Border(m, U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.45, 1)
-        local edge = U.Tex(m, "ARTWORK", U.GOLD[1], U.GOLD[2], U.GOLD[3], 1)
-        edge:SetSize(36, 36); edge:SetPoint("LEFT", 5, 0)
-        m.icon = m:CreateTexture(nil, "OVERLAY")
-        m.icon:SetPoint("TOPLEFT", edge, "TOPLEFT", 2, -2); m.icon:SetPoint("BOTTOMRIGHT", edge, "BOTTOMRIGHT", -2, 2)
-        m.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        local edge = U.Medallion(m, 46)
+        edge:SetPoint("LEFT", 0, 0)
+        m.medal = edge
         m.award = U.Text(m, 13, U.TITLE, "OUTLINE")
         m.award:SetPoint("TOPLEFT", edge, "TOPRIGHT", 8, -2)
         m.award:SetJustifyH("LEFT")
@@ -201,7 +209,7 @@ local function Build()
         f.mentions[i] = m
     end
     f.mentionsLabel = U.Text(f, 12, U.FONT, "OUTLINE")
-    f.mentionsLabel:SetPoint("BOTTOM", f, "BOTTOM", 0, 48 + MH + 6)
+    f.mentionsLabel:SetPoint("BOTTOM", f, "BOTTOM", 0, 44 + MH + 6)
     f.mentionsLabel:SetTextColor(U.GOLD[1], U.GOLD[2], U.GOLD[3])
     f.mentionsLineL = U.Tex(f, "OVERLAY", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.6)
     f.mentionsLineL:SetSize(140, 1); f.mentionsLineL:SetPoint("RIGHT", f.mentionsLabel, "LEFT", -10, 0)
@@ -232,8 +240,9 @@ local function Build()
     local valance = CreateFrame("Frame", nil, f)
     valance:SetFrameLevel(f:GetFrameLevel() + 9)
     valance:SetPoint("TOPLEFT"); valance:SetPoint("TOPRIGHT"); valance:SetHeight(18)
-    local vt = U.Image(valance, "ARTWORK", "curtain", 0.45, 0.05, 0.08, 1)
+    local vt = U.Image(valance, "ARTWORK", "curtain", 0.8, 0.8, 0.8, 1)
     vt:SetAllPoints()
+    vt:SetTexCoord(0, 1, 0.02, 0.08)
     local vf = U.Tex(valance, "OVERLAY", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.9)
     vf:SetPoint("BOTTOMLEFT"); vf:SetPoint("BOTTOMRIGHT"); vf:SetHeight(3)
 
@@ -367,7 +376,7 @@ function St.Show(result, opts)
             U.Fit(s.name, e.winner, s.def.mw + 10, big and 15 or 13)
             s.name:SetTextColor(ns.ClassRGB(p.class))
             U.Fit(s.detail, ns.Awards.Detail(e.id, e.args, lang), s.def.mw, 11, nil, nil, 2)
-            s.ped.icon:SetTexture(d.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+            s.ped.medal:SetIcon(d.icon)
             local cr, cg, cb = ns.ClassRGB(p.class)
             s.halo:SetVertexColor(cr, cg, cb, 0)
             U.ShowPerson(s.model, U.Person(result, e.winner), { anim = d.anim or 0, dist = 1.1, facing = (s.def.x or 0) / -1400 })
@@ -387,19 +396,20 @@ function St.Show(result, opts)
             local d = ns.Awards.DEFS[e.id] or {}
             local col = U.CAT[d.cat or "glory"] or U.GOLD
             m.class = p.class
-            m.icon:SetTexture(d.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+            m.medal:SetIcon(d.icon)
             U.Fit(m.award, ns.Awards.Name(e.id, lang), MW - 58, 13, U.TITLE, "OUTLINE")
             m.award:SetTextColor(col[1], col[2], col[3])
             U.Fit(m.name, e.winner, MW - 58, 11)
             m.name:SetTextColor(ns.ClassRGB(p.class))
             m:ClearAllPoints()
-            m:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", x0 + (i - 1) * (MW + 10), 48)
+            m:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", x0 + (i - 1) * (MW + 10), 44)
             m:Show()
         else
             m:Hide()
         end
     end
     f.mentionsLabel:SetText(nm > 0 and ns.Upper(ns.L("HONORABLE", lang)) or "")
+    f.band:SetShown(nm > 0); f.bandLine:SetShown(nm > 0)
     f.mentionsLineL:SetShown(nm > 0); f.mentionsLineR:SetShown(nm > 0)
 
     St.Play()
@@ -423,14 +433,14 @@ function St.Play()
     for _, c in ipairs(f.confetti) do c:Hide() end
     for _, m in ipairs(f.mentions) do m:SetAlpha(0) end
     f.mentionsLabel:SetAlpha(0); f.mentionsLineL:SetAlpha(0); f.mentionsLineR:SetAlpha(0)
-    f.curtainL:SetWidth(half); f.curtainR:SetWidth(half)
+    CurtainWidth(f.curtainL, half); CurtainWidth(f.curtainR, half)
     f.playing = true
     local sounded = {}
     local Span, Out = U.Span, U.Out
     U.Animate(f, 6.5, function(_, time)
         local c = Out(Span(time, 0.25, 1.25))
         local w = half - (half - 50) * c
-        f.curtainL:SetWidth(w); f.curtainR:SetWidth(w)
+        CurtainWidth(f.curtainL, w); CurtainWidth(f.curtainR, w)
         for i, s in ipairs(f.slots) do
             if s.entry then
                 local t0 = reveal[i]

@@ -1,4 +1,6 @@
-# Draws Hall of Legends' textures (white shapes on transparency; the addon tints them in game).
+# Draws Hall of Legends' small effect textures (white shapes on transparency; the addon tints
+# them in game). The big painted pictures (hall, curtains, spotlight beam, marble, medallion,
+# card frame, Play of the Dungeon backdrop) come from art/ through tools/process_art.py.
 # Run: python3 tools/make_textures.py Textures
 import numpy as np, sys, os
 from PIL import Image
@@ -47,14 +49,6 @@ save("glow", np.exp(-(r / 0.45) ** 2) * (1 - sstep(0.85, 1.0, r)), 128, 128)
 # ring (Play of the Game burst)
 save("ring", np.exp(-((r - 0.74) / 0.07) ** 2) * (1 - sstep(0.93, 1.0, r)), 128, 128)
 
-# spotlight: a cone from the top, brightest near the lamp, soft edges
-x, y = grid(128, 256)
-d = (1 - y) / 2                       # 0 at the top, 1 at the bottom
-half = 0.10 + 0.85 * d                # cone half-width
-edge = 1 - sstep(0.55, 1.0, np.abs(x) / half)
-fall = (0.35 + 0.65 * (1 - d) ** 0.7) * (1 - sstep(0.85, 1.0, d))
-save("spot", edge * fall, 128, 256)
-
 # smoke puff: soft noisy blob
 x, y = grid(128, 128)
 r = np.hypot(x, y)
@@ -75,24 +69,6 @@ save("spark", np.clip(star * 0.8 + core, 0, 1), 32, 32)
 # light streak (behind titles)
 x, y = grid(256, 32)
 save("streak", np.exp(-(y / 0.35) ** 2) * (1 - np.abs(x) ** 2.2), 256, 32)
-
-# curtain: velvet folds (grey shading, tinted red in game)
-x, y = grid(128, 256)
-folds = 0.5 + 0.5 * np.cos((x + 1) * np.pi * 4 + 0.25 * np.sin((y + 1) * 2.0))
-shade = 0.25 + 0.75 * folds ** 1.6
-shade *= 0.85 + 0.15 * blur_noise(128, 256, 10)
-rgb = np.dstack([shade, shade, shade])
-save("curtain", np.ones_like(shade), 128, 256, rgb=rgb)
-
-# marble: soft veined stone for the pedestals and floor
-x, y = grid(128, 128)
-n = blur_noise(128, 128, 24)
-n2 = blur_noise(128, 128, 6)
-v = np.abs(np.sin((x * 2.2 + y * 1.1 + n * 3.5) * 3.1))
-veins = 1 - 0.55 * np.exp(-(v / 0.07) ** 2) - 0.25 * np.exp(-(np.abs(np.sin((x * 1.3 - y * 2.4 + n2 * 2.5) * 4.0)) / 0.05) ** 2)
-m = 0.80 + 0.2 * veins * (0.92 + 0.08 * n2)
-rgb = np.dstack([m, m, m])
-save("marble", np.ones_like(m), 128, 128, rgb=rgb)
 
 # confetti piece
 x, y = grid(16, 16)

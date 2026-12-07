@@ -19,8 +19,8 @@ function U.Tex(parent, layer, r, g, b, a, sub)
     return t
 end
 
-function U.Image(parent, layer, file, r, g, b, a, blend)
-    local t = parent:CreateTexture(nil, layer or "ARTWORK")
+function U.Image(parent, layer, file, r, g, b, a, blend, sub)
+    local t = parent:CreateTexture(nil, layer or "ARTWORK", nil, sub)
     t:SetTexture(file:find("\\") and file or (U.TEX .. file .. ".tga"))
     t:SetVertexColor(r or 1, g or 1, b or 1, a or 1)
     if blend then t:SetBlendMode(blend) end
@@ -70,6 +70,32 @@ function U.Fit(fs, text, maxW, size, font, flags, maxLines)
         s = s - 1
     end
     return fs
+end
+
+-- An award icon in the gold laurel medallion: the icon is cut round and sits inside the ring.
+function U.Medallion(parent, size)
+    local m = CreateFrame("Frame", nil, parent)
+    m:SetSize(size, size)
+    m.back = U.Tex(m, "BACKGROUND", 0.05, 0.03, 0.03, 1)
+    m.icon = m:CreateTexture(nil, "ARTWORK")
+    m.icon:SetPoint("CENTER", 0, size * 0.01)
+    m.icon:SetSize(size * 0.6, size * 0.6)
+    m.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    m.back:SetAllPoints(m.icon)
+    if m.CreateMaskTexture then
+        local ok = pcall(function()
+            local mask = m:CreateMaskTexture()
+            mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            mask:SetAllPoints(m.icon)
+            m.icon:AddMaskTexture(mask)
+            m.back:AddMaskTexture(mask)
+        end)
+        if not ok then m.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+    end
+    m.ring = U.Image(m, "OVERLAY", "medallion")
+    m.ring:SetAllPoints()
+    function m:SetIcon(tex) self.icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark") end
+    return m
 end
 
 -- A thin border of four lines.
