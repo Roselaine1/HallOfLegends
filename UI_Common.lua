@@ -177,18 +177,59 @@ end
 function U.Place(frame, key, default)
     local pos = ns.S().positions and ns.S().positions[key]
     frame:ClearAllPoints()
-    if pos and pos[1] then frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
-    else frame:SetPoint(unpack(default or { "CENTER" })) end
+    if pos and pos[1] then
+        frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
+        if U.OnScreen(frame) then return end
+        -- the saved spot no longer fits this screen: back to the middle
+        ns.S().positions[key] = nil
+        frame:ClearAllPoints()
+    end
+    frame:SetPoint(unpack(default or { "CENTER" }))
 end
 
--- Windows are sized to the screen, not to the UI scale: a window fills about `frame.fill` of
--- the screen's height at "Window size" 100% (so it reads well even at a very small UI scale).
-function U.ApplyScale(frame)
+-- The screen or the UI scale changed: refit whatever is open.
+local function Refit()
+    for name, key in pairs({ HallOfLegendsStage = "stage", HallOfLegendsCards = "cards", HallOfLegendsJournal = "journal" }) do
+        local fr = _G[name]
+        if fr and fr:IsShown() then
+            U.ApplyScale(fr)
+            if not U.OnScreen(fr) then U.Place(fr, key, { "CENTER", UIParent, "CENTER", 0, 0 }) end
+        end
+    end
+    if ns.PotGFX and ns.PotGFX.Fit then ns.PotGFX.Fit() end
+    if ns.Menu and ns.Menu.Close then ns.Menu.Close() end
+end
+ns.On("DISPLAY_SIZE_CHANGED", function() ns.After(0.2, Refit) end)
+ns.On("UI_SCALE_CHANGED", function() ns.After(0.2, Refit) end)
+U.Refit = Refit
+
+-- Windows are sized to the screen, not to the UI scale, so they read the same on a 4K TV at a
+-- tiny UI scale and on a small laptop screen:
+--   * at "Window size" 100% a window fills about `fill` of the screen's height, and no more than
+--     `fillW` (94%) of its width, whichever is smaller (narrow and 4:3 screens);
+--   * whatever "Window size" says, a window is never bigger than the screen.
+function U.FitScale(w, h, fill, fillW)
+    local sw = UIParent and UIParent:GetWidth() or 1024
+    local sh = UIParent and UIParent:GetHeight() or 768
+    if not (w and h and w > 0 and h > 0 and sw > 0 and sh > 0) then return 1 end
     local user = math.max(0.5, math.min(3, tonumber(ns.S().scale) or 1))
-    local screenH = UIParent and UIParent:GetHeight() or 768
-    local h = frame:GetHeight() or 600
-    local base = (frame.fill and h > 0) and math.max(0.5, math.min(6, screenH * frame.fill / h)) or 1
-    frame:SetScale(base * user)
+    local base = 1
+    if fill then base = math.min(sh * fill / h, sw * (fillW or 0.94) / w) end
+    local fit = math.min(sw * 0.98 / w, sh * 0.96 / h)
+    return math.max(0.2, math.min(base * user, fit))
+end
+
+function U.ApplyScale(frame)
+    frame:SetScale(U.FitScale(frame:GetWidth(), frame:GetHeight(), frame.fill, frame.fillW))
+end
+
+-- True if a frame sits wholly on screen (after a resolution change a saved spot may not).
+function U.OnScreen(frame)
+    local ok, l, r, t, b = pcall(function() return frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom() end)
+    if not ok or not (l and r and t and b) then return true end
+    local s = frame:GetEffectiveScale() / math.max(0.01, UIParent:GetEffectiveScale())
+    local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+    return l * s >= -2 and b * s >= -2 and r * s <= sw + 2 and t * s <= sh + 2
 end
 
 function U.Tooltip(frame, fn)

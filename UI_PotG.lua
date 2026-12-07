@@ -169,6 +169,23 @@ local function Finish()
     if f and f:IsShown() then f:Hide() end
 end
 
+-- Fits the show to the screen: the board is scaled to fit whole (any shape of screen), and the
+-- backdrop covers the screen (cropping its top and bottom, or its sides while keeping the left).
+function FX.Fit()
+    if not f then return end
+    local sw, sh = UIParent:GetWidth() or 1024, UIParent:GetHeight() or 768
+    f.board:SetScale(math.max(0.1, math.min(sw / W, sh / H)))
+    f.barH = sh * 0.11
+    local img, scr = 1376 / 768, sw / math.max(1, sh)
+    if scr > img then
+        local v = (1 - img / scr) / 2
+        f.backdrop:SetTexCoord(0, 1, v, 1 - v)
+    else
+        local u = 1 - scr / img
+        f.backdrop:SetTexCoord(u * 0.25, 1 - u * 0.75, 0, 1)
+    end
+end
+
 function FX.Skip()
     Finish()
 end
@@ -188,18 +205,8 @@ function FX.Play(result, done)
     local p = result.players[c.name] or {}
     local r, g, b = ns.ClassRGB(p.class)
 
-    local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
-    f.board:SetScale(math.max(0.2, math.min(sw / W, sh / H)))
-    -- cover the screen with the backdrop: crop the top and bottom, or the sides (keeping the left)
-    local img, scr = 1376 / 768, (sw or 16) / math.max(1, sh or 9)
-    if scr > img then
-        local v = (1 - img / scr) / 2
-        f.backdrop:SetTexCoord(0, 1, v, 1 - v)
-    else
-        local u = 1 - scr / img
-        f.backdrop:SetTexCoord(u * 0.25, 1 - u * 0.75, 0, 1)
-    end
-    local barH = sh * 0.11
+    FX.Fit()
+    local barH = f.barH or 80
 
     f.title:SetText(ns.Upper(ns.PlayName(result.kind, lang)))
     local where = ns.PotG.Where(c, lang)

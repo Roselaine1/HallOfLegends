@@ -53,7 +53,6 @@ ns.DEFAULTS = {
         scale = 1.0,
         minimap = true,
         minimapAngle = 200,
-        runBar = true,          -- a small bar during runs (click it for the menu, which can end the run)
         historyMax = 60,
         chat = {
             auto = false,        -- post to chat by itself when the stage opens

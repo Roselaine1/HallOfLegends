@@ -51,7 +51,7 @@ ok(count(run.players) == 5, "the whole group is in the run")
 ok(run.players["Pip Cogsworth"].friend == true and run.players["Brannoc Ironhelm"].guild == true, "friends and guildmates are known")
 ok(run.players["Elora Brightwater"].guild == false and not run.players["Elora Brightwater"].friend, "a stranger is a stranger")
 advance(0.1)
-ok(shown("HallOfLegendsRunBar") and _G.HallOfLegendsRunBar.text:GetText():find("The Deadmines", 1, true) ~= nil, "the run bar shows during the run")
+
 
 -- the menu: everything without typing
 local function menuItem(text)
@@ -65,9 +65,7 @@ ok(menuItem("End this run") ~= nil, "the menu can end the run")
 ok(menuItem("Show the last stage") and not menuItem("Show the last stage"):IsEnabled(), "with nothing finished yet, 'Show the last stage' is greyed out")
 ok(menuItem("Demo: a raid") and menuItem("Settings"), "demos and settings are in the menu")
 ns.Menu.Close()
-_G.HallOfLegendsRunBar:Click("LeftButton")
-ok(ns.Menu.IsOpen(), "clicking the run bar opens the menu")
-ns.Menu.Close()
+
 _G.HallOfLegendsMinimapButton:Click("LeftButton")
 ok(shown("HallOfLegendsJournal") and _G.HallOfLegendsJournal.endButton:IsShown(), "clicking the minimap button opens the Hall, with an End button during a run")
 ok(_G.HallOfLegendsJournal.status:GetText():find("The Deadmines", 1, true) ~= nil, "the Hall says what's being counted")
@@ -201,7 +199,7 @@ ok(T.Current() ~= nil, "the run waits a few seconds after the last boss")
 advance(5)
 ok(T.Current() == nil, "the last boss ends the run")
 advance(0.1)
-ok(not shown("HallOfLegendsRunBar"), "the run bar goes away when the run ends")
+
 ok(ns.char.live == nil, "the finished run is no longer saved as in progress")
 local result = ns.db.history[1]
 ok(result ~= nil and result.instance == "The Deadmines", "the run is in the history")
@@ -622,6 +620,55 @@ ok(#ns.db.history == n0 - 1, "Shift-click deletes a run")
 ns.S().historyMax = 3
 ns.Results.Store({ id = "x", kind = "party", instance = "X", players = {}, stage = {}, awards = {}, ended = ns.Now() })
 ok(#ns.db.history == 3, "the history keeps only the newest runs")
+
+-- ------------------------------------------------------------------ small screens
+local function fits(fr, label)
+    local s = fr:GetScale()
+    local okW = fr:GetWidth() * s <= UIParent:GetWidth() * 0.98 + 0.01
+    local okH = fr:GetHeight() * s <= UIParent:GetHeight() * 0.96 + 0.01
+    ok(okW and okH, label .. string.format(" (%.0fx%.0f on %dx%d)", fr:GetWidth() * s, fr:GetHeight() * s, UIParent:GetWidth(), UIParent:GetHeight()))
+end
+for _, screen in ipairs({ { 800, 600 }, { 1024, 768 }, { 600, 900 }, { 3840, 2160 } }) do
+    UIParent.__w, UIParent.__h = screen[1], screen[2]
+    for _, size in ipairs({ 1, 3 }) do
+        ns.S().scale = size
+        local tag = " fits " .. screen[1] .. "x" .. screen[2] .. " at Window size " .. size * 100 .. "%"
+        ns.Commands.test("raid")
+        ns.PotGFX.Skip()
+        fits(_G.HallOfLegendsStage, "the stage" .. tag)
+        _G.HallOfLegendsStage:Hide(); advance(1)
+        ns.Cards.Show(ns.lastResult)
+        fits(_G.HallOfLegendsCards, "the cards" .. tag)
+        _G.HallOfLegendsCards:Hide()
+        ns.Journal.Show("runs")
+        fits(_G.HallOfLegendsJournal, "the Hall" .. tag)
+        _G.HallOfLegendsJournal:Hide()
+        ns.Menu.Open(nil)
+        fits(_G.HallOfLegendsMenu, "the menu" .. tag)
+        ns.Menu.Close()
+    end
+end
+ns.S().scale = 1
+UIParent.__w, UIParent.__h = 1366, 768
+ns.PotGFX.Play(ns.lastResult, nil)
+local board = _G.HallOfLegendsPotG.board
+ok(board:GetWidth() * board:GetScale() <= 1366 + 0.01 and board:GetHeight() * board:GetScale() <= 768 + 0.01, "the Play of the Dungeon fits a small screen")
+ns.PotGFX.Skip()
+_G.HallOfLegendsStage:Hide(); advance(1); _G.HallOfLegendsCards:Hide()
+-- a window moved to a spot that's off this (smaller) screen comes back to the middle
+ns.S().positions = ns.S().positions or {}
+ns.S().positions.stage = { "TOPLEFT", "TOPLEFT", 1500, -50 }
+ns.Stage.Show(ns.lastResult, { replay = true })
+ok(ns.S().positions.stage == nil and _G.HallOfLegendsStage.__points[1][1] == "CENTER", "a saved spot off the screen goes back to the middle")
+-- the screen changes while the stage is open: it's refitted
+local before = _G.HallOfLegendsStage:GetScale()
+UIParent.__w, UIParent.__h = 3840, 2160
+fire("DISPLAY_SIZE_CHANGED")
+advance(0.5)
+ok(_G.HallOfLegendsStage:GetScale() > before, "a bigger screen makes the open stage bigger")
+fits(_G.HallOfLegendsStage, "the stage after the screen changed")
+_G.HallOfLegendsStage:Hide(); advance(1); _G.HallOfLegendsCards:Hide()
+UIParent.__w, UIParent.__h = 1920, 1080
 
 -- ------------------------------------------------------------------ no errors anywhere
 ok(#M.errors == 0, "no Lua errors (" .. #M.errors .. ")")

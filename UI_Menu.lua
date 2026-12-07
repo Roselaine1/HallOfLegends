@@ -1,9 +1,7 @@
 -- Hall of Legends — buttons instead of slash commands.
---   * The menu: right-click the minimap button (or the run bar, or the game's AddOns menu
---     entry) for everything: the Hall, the last stage, the Play of the Dungeon, the highlight
---     cards, posting to chat, ending a run, demos and settings.
---   * The run bar: a small bar while you're in a dungeon, raid or battleground, showing what's
---     being counted. Click it for the menu (that's where "End this run" lives); drag it to move it.
+--   The menu: right-click the minimap button (or the game's AddOns menu entry) for everything:
+--   the Hall, the last stage, the Play of the Dungeon, the highlight cards, posting to chat,
+--   ending a run, demos and settings. The Hall's bottom row has "End this run" and "Menu" too.
 
 local _, ns = ...
 local U = ns.UI
@@ -11,13 +9,17 @@ local Mn = {}
 ns.Menu = Mn
 
 local ITEM_W, ITEM_H = 250, 24
-local menu, catcher, bar
+local menu, catcher
 
--- Readable at any UI scale: about the same size on screen at 100% "Window size".
-function U.ScreenScale()
-    local h = UIParent and UIParent:GetHeight() or 768
+-- Readable at any UI scale (about the same size on screen at 100% "Window size"), and never
+-- taller or wider than the screen.
+function U.ScreenScale(w, h)
+    local sh = UIParent and UIParent:GetHeight() or 768
+    local sw = UIParent and UIParent:GetWidth() or 1024
     local user = math.max(0.5, math.min(3, tonumber(ns.S().scale) or 1))
-    return math.max(0.8, math.min(4, h / 800)) * user
+    local s = math.max(0.6, math.min(4, sh / 800)) * user
+    if w and h and w > 0 and h > 0 then s = math.min(s, sw * 0.98 / w, sh * 0.96 / h) end
+    return math.max(0.2, s)
 end
 
 local function L(k) return ns.L(k) end
@@ -125,7 +127,7 @@ function Mn.Open(anchor)
     end
     for i = n + 1, #menu.items do menu.items[i]:Hide() end
     menu:SetSize(ITEM_W, -y + 8)
-    menu:SetScale(U.ScreenScale())
+    menu:SetScale(U.ScreenScale(ITEM_W, -y + 8))
     menu:ClearAllPoints()
     local x, y = nil, nil
     if anchor and anchor.GetCenter and anchor ~= UIParent then x, y = anchor:GetCenter() end
@@ -164,79 +166,4 @@ function Mn.StatusLines(tt)
         tt:AddLine(ns.L("STATUS_NONE", lang), 0.8, 0.8, 0.8, true)
     end
     if not ns.Meter.Available() then tt:AddLine(ns.L("STATUS_METER", lang):format(ns.L("METER_OFF", lang)), 1, 0.5, 0.4, true) end
-end
-
--- ------------------------------------------------------------------ the run bar
-local function BarText()
-    local run = ns.Tracker.Current()
-    if not run then return "" end
-    local lang = ns.Lang()
-    local t = ns.Duration(ns.Now() - (run.started or ns.Now()))
-    if run.kind == "pvp" then return ns.L("BAR_LINE_PVP", lang):format(run.instance or "?", t) end
-    return ns.L("BAR_LINE", lang):format(run.instance or "?", #run.pulls, run.bossKills or 0, t)
-end
-
-local function BuildBar()
-    bar = CreateFrame("Button", "HallOfLegendsRunBar", UIParent)
-    bar:SetSize(300, 26)
-    bar:SetFrameStrata("MEDIUM")
-    bar:SetClampedToScreen(true)
-    bar:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    bar:Hide()
-    local bg = U.Tex(bar, "BACKGROUND", 0.04, 0.03, 0.04, 0.85)
-    bg:SetAllPoints()
-    U.Border(bar, U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.55, 1)
-    local hl = U.Tex(bar, "HIGHLIGHT", U.GOLD[1], U.GOLD[2], U.GOLD[3], 0.12)
-    hl:SetAllPoints()
-    bar.icon = bar:CreateTexture(nil, "ARTWORK")
-    bar.icon:SetTexture("Interface\\Icons\\INV_Crown_02")
-    bar.icon:SetSize(20, 20)
-    bar.icon:SetPoint("LEFT", 3, 0)
-    bar.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    bar.text = U.Text(bar, 11)
-    bar.text:SetPoint("LEFT", bar.icon, "RIGHT", 6, 0)
-    bar.text:SetPoint("RIGHT", bar, "RIGHT", -6, 0)
-    bar.text:SetJustifyH("LEFT")
-    bar.text:SetTextColor(1, 0.93, 0.78)
-    U.Movable(bar, "runbar")
-    bar:HookScript("OnDragStart", function(self) self.dragging = true end)
-    bar:HookScript("OnDragStop", function(self) ns.After(0.1, function() self.dragging = false end) end)
-    bar:SetScript("OnClick", function(self)
-        if self.dragging then return end
-        if GameTooltip then GameTooltip:Hide() end
-        Mn.Open(self)
-    end)
-    U.Tooltip(bar, function(tt)
-        tt:AddLine(ns.L("TITLE"), U.GOLD[1], U.GOLD[2], U.GOLD[3])
-        Mn.StatusLines(tt)
-        tt:AddLine(ns.L("BAR_HINT"), 0.7, 0.7, 0.7)
-    end)
-    local acc = 0
-    bar:SetScript("OnUpdate", function(self, dt)
-        acc = acc + (dt or 0)
-        if acc < 1 then return end
-        acc = 0
-        self.text:SetText(BarText())
-        local fight = InCombatLockdown and InCombatLockdown()
-        self:SetAlpha(fight and 0.45 or 1)
-    end)
-end
-
-function Mn.RefreshBar()
-    local run = ns.Tracker.Current()
-    local want = run ~= nil and ns.S().runBar ~= false
-    if not want then
-        if bar then bar:Hide() end
-        return
-    end
-    if not bar then BuildBar() end
-    bar:SetScale(U.ScreenScale())
-    if not bar:IsShown() then U.Place(bar, "runbar", { "TOP", UIParent, "TOP", 0, -14 }) end
-    bar.text:SetText(BarText())
-    bar:Show()
-end
-
-for _, e in ipairs({ "HOL_RUN_STARTED", "HOL_RUN_FINISHED", "HOL_RUN_ABANDONED", "PLAYER_ENTERING_WORLD",
-    "ZONE_CHANGED_NEW_AREA", "HOL_READY", "HOL_LANGUAGE" }) do
-    ns.On(e, function() ns.After(0, Mn.RefreshBar) end)
 end

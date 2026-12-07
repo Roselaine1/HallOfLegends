@@ -85,7 +85,30 @@ function METHODS:SetScale(s)
     self.__scale = s
 end
 function METHODS:GetScale() return self.__scale end
-function METHODS:GetEffectiveScale() return 1 end
+function METHODS:GetEffectiveScale()
+    local p = self.__parent
+    return (p and p.GetEffectiveScale and p:GetEffectiveScale() or 1) * (self.__scale or 1)
+end
+-- Rough geometry for frames placed on UIParent with one point (enough to test "on screen").
+local ANCHOR = { CENTER = { 0.5, 0.5 }, TOP = { 0.5, 1 }, BOTTOM = { 0.5, 0 }, LEFT = { 0, 0.5 }, RIGHT = { 1, 0.5 },
+                 TOPLEFT = { 0, 1 }, TOPRIGHT = { 1, 1 }, BOTTOMLEFT = { 0, 0 }, BOTTOMRIGHT = { 1, 0 } }
+local function Rect(self)
+    local p = self.__points[1]
+    if not p or self.__parent ~= UIParent then return nil end
+    local point, rel, rp, x, y = p[1], p[2], p[3], p[4], p[5]
+    if type(rel) ~= "table" then point, rp, x, y = p[1], p[1], p[2], p[3] end
+    rp = rp or point
+    local s = self.__scale or 1
+    local a, b = ANCHOR[rp] or ANCHOR.CENTER, ANCHOR[point] or ANCHOR.CENTER
+    local px, py = UIParent.__w * a[1] + (x or 0) * s, UIParent.__h * a[2] + (y or 0) * s
+    local w, h = self.__w * s, self.__h * s
+    local left, bottom = px - w * b[1], py - h * b[2]
+    return left / s, (left + w) / s, (bottom + h) / s, bottom / s
+end
+function METHODS:GetLeft() local l = Rect(self); return l end
+function METHODS:GetRight() local _, r = Rect(self); return r end
+function METHODS:GetTop() local _, _, t = Rect(self); return t end
+function METHODS:GetBottom() local _, _, _, b = Rect(self); return b end
 function METHODS:SetText(t) self.__text = t == nil and "" or tostring(t) end
 function METHODS:GetText() return self.__text end
 function METHODS:SetFont(path) self.__font = path; return true end

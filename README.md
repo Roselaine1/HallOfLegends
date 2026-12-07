@@ -25,7 +25,7 @@ Nothing runs alongside the game: it's the addon alone.
 ## When the stage appears
 
 - **Right after the last boss.** The addon reads the game's own Dungeon Journal, so Forever's new dungeons work too. It also knows the classic final bosses by name. Ragefire Chasm and The Stockade end when every boss is dead.
-- **When the group leader clicks End this run** (on the run bar, in the menu or in the Hall). Everyone in the group with the addon gets the stage. Use it for skipped bosses and wing runs.
+- **When the group leader clicks End this run** (in the menu or in the Hall). Everyone in the group with the addon gets the stage. Use it for skipped bosses and wing runs.
 - **When you leave the instance after a boss kill.** This covers anything without a clear last boss. Dying and running back as a ghost doesn't count as leaving.
 - **When a battleground's scoreboard is final.**
 
@@ -41,9 +41,8 @@ If the damage meter is turned off in the game's options, dungeons and raids get 
 
 - **Minimap button:** click it to open the Hall (your runs, the Hall of Fame and settings). Right-click it for the **menu**. Its tooltip shows what's being counted right now. Drag it to move it around the minimap.
 - **The menu** has everything: open the Hall, show the last stage, replay the Play of the Dungeon, the highlight cards and voting, post to chat, **End this run**, demos (a dungeon, a raid, a battleground), the Hall of Fame and settings. The game's AddOns menu entry opens it too (right-click).
-- **The run bar:** a slim bar at the top of the screen while you're in a dungeon, raid or battleground. It shows the instance, fights, bosses and time. Click it for the menu, or drag it anywhere. You can turn it off in the settings.
 - **The Hall** has the same buttons along the bottom: what's being counted, **End this run** during a run, and **Menu**.
-- Every window can be dragged, and **Window size** in the settings makes them bigger or smaller. They're sized to your screen, so they read well even at a very small UI scale.
+- Every window can be dragged, and **Window size** in the settings makes them bigger or smaller. They're sized to your screen, not your UI scale: they read well on a 4K TV at a tiny UI scale, fit small and 4:3 screens, and never grow past the edge of the screen (even at 300%). If you change resolution or UI scale with a window open, it refits, and a window you'd moved somewhere that's off a smaller screen comes back to the middle.
 
 (Typing `/legends` also works, if you ever want it.)
 
@@ -146,7 +145,7 @@ Awards need a clear winner: ties and tiny margins are skipped.
 | `Meter.lua` | Reads Blizzard's damage meter |
 | `Awards.lua` | Every award and the MVP |
 | `PotG.lua` | Play of the Dungeon and the highlight cards |
-| `UI_Menu.lua` | The menu and the run bar |
+| `UI_Menu.lua` | The menu |
 | `UI_*.lua` | The stage, the cinematic, the cards and the Hall |
 | `Textures/` | The textures the game loads |
 | `art/` | The painted source pictures (not in the release zip) |

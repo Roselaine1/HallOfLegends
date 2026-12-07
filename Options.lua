@@ -120,7 +120,6 @@ function O.Build(parent)
     Add(Check(col, "SET_SOUNDS", function() return S().sounds end, function(v) S().sounds = v end), 26)
     Add(Check(col, "SET_SCREENSHOT", function() return S().screenshot end, function(v) S().screenshot = v end), 26)
     Add(Check(col, "SET_MINIMAP", function() return S().minimap end, function(v) S().minimap = v; O.Minimap() end), 26)
-    Add(Check(col, "SET_RUNBAR", function() return S().runBar ~= false end, function(v) S().runBar = v; ns.Menu.RefreshBar() end), 26)
     Add(Stepper(col, "SET_SCALE", function() return tonumber(S().scale) or 1 end,
         function(v) S().scale = math.floor(v * 100 + 0.5) / 100; O.Rescale() end, 0.5, 3, 0.1), 50)
 
