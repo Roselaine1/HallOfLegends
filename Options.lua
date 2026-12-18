@@ -192,7 +192,6 @@ local function RegisterSettings()
     local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, page, "Hall of Legends")
     if ok and category then
         pcall(Settings.RegisterAddOnCategory, category)
-        O.category = category
     end
 end
 

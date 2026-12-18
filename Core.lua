@@ -78,7 +78,6 @@ function ns.S() return ns.db and ns.db.settings or ns.DEFAULTS.settings end
 -- ---------------------------------------------------------------- events
 local frame = CreateFrame("Frame")
 local handlers = {}
-ns.eventFrame = frame
 
 local function Report(err)
     local h = geterrorhandler and geterrorhandler()

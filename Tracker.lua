@@ -216,7 +216,6 @@ function T.Finish(reason, quiet)
     end
     r.ended = ns.Now()
     r.reason = reason
-    r.ticking = nil
     ns.Fire("HOL_RUN_FINISHED", r, quiet)
 end
 

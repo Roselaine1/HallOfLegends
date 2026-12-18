@@ -152,3 +152,7 @@ Awards need a clear winner: ties and tiny margins are skipped.
 | `tests/` | Offline tests against a fake game |
 
 By Rose Laine. Licensed under the GNU GPL v3 (see `LICENSE.md`).
+
+## Code checks
+
+Every push runs `.github/workflows/checks.yml`: `python3 tests/checks/lua51_check.py .` (nothing newer than the game's Lua 5.1), `luacheck .` (unused variables and functions; settings in `.luacheckrc`) and `python3 tests/checks/dead_exports.py . tests` (functions shared between files that nothing calls). These files are copies: the one copy lives in StealthCombatUI's `shared/` folder, and `shared/sync.py` updates them here.

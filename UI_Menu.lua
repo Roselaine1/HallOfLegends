@@ -129,13 +129,13 @@ function Mn.Open(anchor)
     menu:SetSize(ITEM_W, -y + 8)
     menu:SetScale(U.ScreenScale(ITEM_W, -y + 8))
     menu:ClearAllPoints()
-    local x, y = nil, nil
-    if anchor and anchor.GetCenter and anchor ~= UIParent then x, y = anchor:GetCenter() end
-    if x and y then
+    local ax, ay
+    if anchor and anchor.GetCenter and anchor ~= UIParent then ax, ay = anchor:GetCenter() end
+    if ax and ay then
         -- open toward the middle of the screen from wherever the button is
         local sw, sh = UIParent:GetWidth() or 1024, UIParent:GetHeight() or 768
-        local v = y > sh / 2 and "TOP" or "BOTTOM"
-        local h = x > sw * 0.66 and "RIGHT" or (x < sw * 0.33 and "LEFT" or "")
+        local v = ay > sh / 2 and "TOP" or "BOTTOM"
+        local h = ax > sw * 0.66 and "RIGHT" or (ax < sw * 0.33 and "LEFT" or "")
         local av = v == "TOP" and "BOTTOM" or "TOP"
         menu:SetPoint(v .. h, anchor, av .. h, 0, 0)
     else

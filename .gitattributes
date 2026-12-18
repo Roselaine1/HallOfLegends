@@ -14,3 +14,5 @@
 /.gitattributes export-ignore
 /.gitignore export-ignore
 *.bat text eol=crlf
+/.luacheckrc export-ignore
+/.deadexports-allow export-ignore
