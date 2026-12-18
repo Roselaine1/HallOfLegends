@@ -9,28 +9,8 @@ ns.ADDON = ADDON
 ns.PATH = "Interface\\AddOns\\" .. ADDON .. "\\"
 
 -- ---------------------------------------------------------------- hidden ("secret") values
-function ns.IsSecret(v)
-    return issecretvalue ~= nil and issecretvalue(v) == true
-end
-function ns.Plain(v)
-    if ns.IsSecret(v) then return nil end
-    return v
-end
-function ns.Num(v)
-    if ns.IsSecret(v) or type(v) ~= "number" then return nil end
-    return v
-end
-function ns.Str(v)
-    if ns.IsSecret(v) or type(v) ~= "string" or v == "" then return nil end
-    return v
-end
--- Calls a game function safely; hidden results come back as nil.
-function ns.Call(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, a, b, c, d, e, f, g, h = pcall(fn, ...)
-    if not ok then return nil end
-    return ns.Plain(a), ns.Plain(b), ns.Plain(c), ns.Plain(d), ns.Plain(e), ns.Plain(f), ns.Plain(g), ns.Plain(h)
-end
+-- hidden values (Hidden.lua, shared with the other addons); a hidden value reads as nil
+ns.IsSecret, ns.Plain, ns.Num, ns.Str, ns.Call = ns.Hidden.Is, ns.Hidden.Value, ns.Hidden.Num, ns.Hidden.Str, ns.Hidden.Call
 
 -- ---------------------------------------------------------------- settings
 ns.DEFAULTS = {

@@ -8,6 +8,7 @@
 ## SavedVariablesPerCharacter: HallOfLegendsCharDB
 ## AddonCompartmentFunc: HallOfLegends_OnCompartmentClick
 
+Hidden.lua
 Core.lua
 Locale.lua
 Roster.lua

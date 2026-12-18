@@ -13,7 +13,7 @@ These apply to every chat that works on this repository.
 ## WoW: Forever facts this addon relies on
 
 - Interface 16001; `_Forever.toc` files; the modern client's API (Midnight-style).
-- **Secret values:** during fights (and some instance situations) many values come back hidden. Anything read from the game goes through `ns.Plain / ns.Num / ns.Str / ns.Call`; a hidden value is treated as "not yet" and read again after the fight.
+- **Secret values:** during fights (and some instance situations) many values come back hidden. Anything read from the game goes through `ns.Plain / ns.Num / ns.Str / ns.Call` (from `Hidden.lua`, a copy of a file shared with Rose's other addons: edit it in StealthCombatUI's `shared/kit` and copy it out with `shared/sync.py`); a hidden value is treated as "not yet" and read again after the fight.
 - **The combat log is closed to addons.** Numbers come from Blizzard's damage meter (`C_DamageMeter`), one session per fight, read after combat. Types used: DamageDone, HealingDone, Absorbs, Interrupts, Dispels, DamageTaken, AvoidableDamageTaken, Deaths (with `deathTimeSeconds`).
 - **No realms:** every character is "First Surname" (e.g. "Rose Laine"). Never cut names at a space or hyphen.
 - **Energy works like modern WoW** (no 2-second ticks), and Forever's minimap was redesigned (place minimap buttons by the minimap's real size).
