@@ -201,7 +201,6 @@ local function Refit()
 end
 ns.On("DISPLAY_SIZE_CHANGED", function() ns.After(0.2, Refit) end)
 ns.On("UI_SCALE_CHANGED", function() ns.After(0.2, Refit) end)
-U.Refit = Refit
 
 -- Windows are sized to the screen, not to the UI scale, so they read the same on a 4K TV at a
 -- tiny UI scale and on a small laptop screen:
@@ -290,7 +289,6 @@ function U.Clamp(x) return x < 0 and 0 or (x > 1 and 1 or x) end
 -- 0..1 within [a, b] of a timeline in seconds
 function U.Span(time, a, b) return U.Clamp((time - a) / (b - a)) end
 function U.Out(t) return 1 - (1 - t) ^ 3 end
-function U.Back(t) local c = 1.6; t = t - 1; return 1 + (c + 1) * t ^ 3 + c * t ^ 2 end
 
 -- ------------------------------------------------------------------ sounds
 -- Your own sounds win: put my_fanfare.ogg, my_award.ogg, my_potg.ogg, my_roast.ogg or

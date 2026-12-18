@@ -456,7 +456,6 @@ local function Quality(link)
     local hex = link:match("|c%x%x(%x%x%x%x%x%x)")
     return hex and HEX_QUALITY[hex:lower()] or 0
 end
-ns.ItemQuality = Quality
 
 local function OnLoot(text)
     if not run then return end

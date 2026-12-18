@@ -24,10 +24,6 @@ function ns.Str(v)
     if ns.IsSecret(v) or type(v) ~= "string" or v == "" then return nil end
     return v
 end
-function ns.Bool(v)
-    if ns.IsSecret(v) then return nil end
-    return v and true or false
-end
 -- Calls a game function safely; hidden results come back as nil.
 function ns.Call(fn, ...)
     if type(fn) ~= "function" then return nil end
@@ -76,7 +72,6 @@ local function Merge(dst, src)
         end
     end
 end
-ns.Merge = Merge
 
 function ns.S() return ns.db and ns.db.settings or ns.DEFAULTS.settings end
 

@@ -65,7 +65,6 @@ local function Value(v, t, lang)
     if t == "spell" then return ns.SpellName(v) end
     return tostring(v or "")
 end
-A.Value = Value
 
 function A.Name(id, lang)
     local d = DEFS[id]
@@ -126,7 +125,6 @@ local function Best(ctx, stat, filter, low)
     end
     return w, v1, v2
 end
-A.Best = Best
 
 local function MaxAward(d, stat, o)
     o = o or {}
